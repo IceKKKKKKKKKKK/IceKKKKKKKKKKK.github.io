@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Yangzhi Cui, MSc in Computer Vision student at Carnegie Mellon University. Visual perception, multimodal learning and generative models.">
+  <title>Yangzhi Cui · Carnegie Mellon University</title>
+  <link rel="icon" href="assets/eyes.svg" type="image/svg+xml">
+  <!-- The introduction is typed out by home.js. This holds it back until then, so that it is not shown whole first.
+       Likewise the page is held back for a reader who chose Chinese, until lang.js has put it into Chinese. -->
+  <script>(function(d){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('typing');try{if(localStorage.getItem('lang')==='zh'){d.lang='zh-Hans';d.classList.add('zh-pending')}}catch(e){}})(document.documentElement)</script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="edu.css">
+  <link rel="stylesheet" href="life.css">
+  <link rel="stylesheet" href="hobby.css">
+  <link rel="stylesheet" href="enter.css">
+  <noscript><style>.details[hidden]{display:block!important}.more{display:none}</style></noscript>
+  <script src="lang.js" defer></script>
+  <script src="home.js" defer></script>
+  <script src="genesis.js" defer></script>
+  <script src="edu.js" defer></script>
+  <script src="enter.js" defer></script>
+  <script src="life.js" defer></script>
+  <script src="hobby.js" defer></script>
+  <script src="bloom.js" defer></script>
+  <script src="news.js" defer></script>
+  <script src="ask.js" defer></script>
+</head>
+<body>
+<canvas id="rift" hidden aria-hidden="true"></canvas>
+<!-- The ember eyes of the signature, drawn as small stepped silhouettes. -->
+<svg class="eye-art" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="ember-iris" shape-rendering="crispEdges">
+      <path fill="#9d130f" d="M0 3h5V2h4V1h9v1h4v2h3v1h2v2h3v2h2v3h-3v2h-4v2h-5v1h-9v-1H7v-2H5v-2H3V9H2V6H0z"/>
+      <path fill="#ff3420" d="M2 4h6V3h9v1h5v1h2v2h3v2h2v3h-4v2h-5v1H10v-1H8v-2H6v-2H5V7H3z"/>
+      <path fill="#ff8a26" d="M5 6h5V5h5V3h3v2h3v2h3v2h2v2h-4v2h-2v2h-8v-2h-2v-2H8V8H5z"/>
+      <path fill="#ffe068" d="M11 7h3V5h5v2h2v5h-2v2h-5v-1h-2v-2h-2V9h2zM6 7h2v1H6zM23 10h2v1h-2z"/>
+    </g>
+    <!-- The slit is separate so that it can follow the pointer inside the iris. -->
+    <g id="ember-slit" shape-rendering="crispEdges">
+      <path fill="#130304" d="M15 3h2v2h1v3h1v4h-1v2h-1v2h-2v-2h-1v-3h-1V7h1V5h1z"/>
+      <path fill="#fff7ca" d="M12 6h2v2h-2zM19 10h1v2h-1z"/>
+    </g>
+  </defs>
+</svg>
+<!-- The strip the signature folds into. Docked, its own eyes are tiny, so a larger pair watches from here. -->
+<div id="dock" aria-hidden="true">
+  <svg class="watchers" width="82" height="24" viewBox="0 0 72 18">
+    <g class="look" shape-rendering="crispEdges">
+      <path fill="#85faa1" d="M9 3h14v2h3v8h-3v2H9v-2H6V5h3zM49 3h14v2h3v8h-3v2H49v-2h-3V5h3z"/>
+      <path class="pupil" fill="#080c0a" d="M13 6h6v6h-6z"/>
+      <path class="pupil" fill="#080c0a" d="M53 6h6v6h-6z"/>
+    </g>
+    <g class="fire">
+      <g><use href="#ember-iris"/><use class="slit" href="#ember-slit"/></g>
+      <g transform="translate(72 0) scale(-1 1)"><use href="#ember-iris"/><use class="slit" href="#ember-slit"/></g>
+    </g>
+  </svg>
+</div>
+<button type="button" id="cool-gaze" hidden aria-label="Restore green theme" aria-keyshortcuts="Escape" title="Restore green theme (Esc)"><span>Reset ×</span></button>
+<main>
+  <section class="intro" aria-label="About Yangzhi Cui">
+    <div class="bio">
+      <div class="signature">
+        <h1><span class="sr">Yangzhi Cui</span><svg id="wordmark" aria-hidden="true" role="img" aria-label="Yangzhi Cui" viewBox="0 -2 160 30"><path fill="#eef5e9" d="M0 0h2v2h-2zM2 0h2v2h-2zM14 0h2v2h-2zM16 0h2v2h-2zM0 2h2v2h-2zM2 2h2v2h-2zM14 2h2v2h-2zM16 2h2v2h-2zM2 4h2v2h-2zM4 4h2v2h-2zM12 4h2v2h-2zM14 4h2v2h-2zM2 6h2v2h-2zM4 6h2v2h-2zM12 6h2v2h-2zM14 6h2v2h-2zM4 8h2v2h-2zM6 8h2v2h-2zM10 8h2v2h-2zM12 8h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM10 10h2v2h-2zM6 12h2v2h-2zM8 12h2v2h-2zM10 12h2v2h-2zM6 14h2v2h-2zM8 14h2v2h-2zM10 14h2v2h-2zM6 16h2v2h-2zM8 16h2v2h-2zM10 16h2v2h-2zM6 18h2v2h-2zM8 18h2v2h-2zM10 18h2v2h-2zM6 20h2v2h-2zM8 20h2v2h-2zM10 20h2v2h-2zM22 6h2v2h-2zM24 6h2v2h-2zM26 6h2v2h-2zM28 6h2v2h-2zM30 6h2v2h-2zM30 8h2v2h-2zM32 8h2v2h-2zM30 10h2v2h-2zM32 10h2v2h-2zM22 12h2v2h-2zM24 12h2v2h-2zM26 12h2v2h-2zM28 12h2v2h-2zM30 12h2v2h-2zM32 12h2v2h-2zM20 14h2v2h-2zM22 14h2v2h-2zM30 14h2v2h-2zM32 14h2v2h-2zM20 16h2v2h-2zM22 16h2v2h-2zM30 16h2v2h-2zM32 16h2v2h-2zM20 18h2v2h-2zM22 18h2v2h-2zM30 18h2v2h-2zM32 18h2v2h-2zM22 20h2v2h-2zM24 20h2v2h-2zM26 20h2v2h-2zM28 20h2v2h-2zM30 20h2v2h-2zM32 20h2v2h-2zM36 6h2v2h-2zM38 6h2v2h-2zM40 6h2v2h-2zM42 6h2v2h-2zM44 6h2v2h-2zM46 6h2v2h-2zM36 8h2v2h-2zM38 8h2v2h-2zM46 8h2v2h-2zM48 8h2v2h-2zM36 10h2v2h-2zM38 10h2v2h-2zM46 10h2v2h-2zM48 10h2v2h-2zM36 12h2v2h-2zM38 12h2v2h-2zM46 12h2v2h-2zM48 12h2v2h-2zM36 14h2v2h-2zM38 14h2v2h-2zM46 14h2v2h-2zM48 14h2v2h-2zM36 16h2v2h-2zM38 16h2v2h-2zM46 16h2v2h-2zM48 16h2v2h-2zM36 18h2v2h-2zM38 18h2v2h-2zM46 18h2v2h-2zM48 18h2v2h-2zM36 20h2v2h-2zM38 20h2v2h-2zM46 20h2v2h-2zM48 20h2v2h-2zM54 6h2v2h-2zM56 6h2v2h-2zM58 6h2v2h-2zM60 6h2v2h-2zM62 6h2v2h-2zM64 6h2v2h-2zM52 8h2v2h-2zM54 8h2v2h-2zM62 8h2v2h-2zM64 8h2v2h-2zM52 10h2v2h-2zM54 10h2v2h-2zM62 10h2v2h-2zM64 10h2v2h-2zM52 12h2v2h-2zM54 12h2v2h-2zM62 12h2v2h-2zM64 12h2v2h-2zM52 14h2v2h-2zM54 14h2v2h-2zM62 14h2v2h-2zM64 14h2v2h-2zM52 16h2v2h-2zM54 16h2v2h-2zM62 16h2v2h-2zM64 16h2v2h-2zM52 18h2v2h-2zM54 18h2v2h-2zM62 18h2v2h-2zM64 18h2v2h-2zM54 20h2v2h-2zM56 20h2v2h-2zM58 20h2v2h-2zM60 20h2v2h-2zM62 20h2v2h-2zM64 20h2v2h-2zM62 22h2v2h-2zM64 22h2v2h-2zM62 24h2v2h-2zM64 24h2v2h-2zM54 26h2v2h-2zM56 26h2v2h-2zM58 26h2v2h-2zM60 26h2v2h-2zM62 26h2v2h-2zM68 6h2v2h-2zM70 6h2v2h-2zM72 6h2v2h-2zM74 6h2v2h-2zM76 6h2v2h-2zM78 6h2v2h-2zM80 6h2v2h-2zM78 8h2v2h-2zM80 8h2v2h-2zM76 10h2v2h-2zM78 10h2v2h-2zM74 12h2v2h-2zM76 12h2v2h-2zM72 14h2v2h-2zM74 14h2v2h-2zM70 16h2v2h-2zM72 16h2v2h-2zM68 18h2v2h-2zM70 18h2v2h-2zM68 20h2v2h-2zM70 20h2v2h-2zM72 20h2v2h-2zM74 20h2v2h-2zM76 20h2v2h-2zM78 20h2v2h-2zM80 20h2v2h-2zM84 0h2v2h-2zM86 0h2v2h-2zM84 2h2v2h-2zM86 2h2v2h-2zM84 4h2v2h-2zM86 4h2v2h-2zM84 6h2v2h-2zM86 6h2v2h-2zM88 6h2v2h-2zM90 6h2v2h-2zM92 6h2v2h-2zM94 6h2v2h-2zM84 8h2v2h-2zM86 8h2v2h-2zM94 8h2v2h-2zM96 8h2v2h-2zM84 10h2v2h-2zM86 10h2v2h-2zM94 10h2v2h-2zM96 10h2v2h-2zM84 12h2v2h-2zM86 12h2v2h-2zM94 12h2v2h-2zM96 12h2v2h-2zM84 14h2v2h-2zM86 14h2v2h-2zM94 14h2v2h-2zM96 14h2v2h-2zM84 16h2v2h-2zM86 16h2v2h-2zM94 16h2v2h-2zM96 16h2v2h-2zM84 18h2v2h-2zM86 18h2v2h-2zM94 18h2v2h-2zM96 18h2v2h-2zM84 20h2v2h-2zM86 20h2v2h-2zM94 20h2v2h-2zM96 20h2v2h-2zM102 6h2v2h-2zM104 6h2v2h-2zM102 8h2v2h-2zM104 8h2v2h-2zM102 10h2v2h-2zM104 10h2v2h-2zM102 12h2v2h-2zM104 12h2v2h-2zM102 14h2v2h-2zM104 14h2v2h-2zM102 16h2v2h-2zM104 16h2v2h-2zM102 18h2v2h-2zM104 18h2v2h-2zM102 20h2v2h-2zM104 20h2v2h-2zM120 0h2v2h-2zM122 0h2v2h-2zM124 0h2v2h-2zM126 0h2v2h-2zM128 0h2v2h-2zM130 0h2v2h-2zM118 2h2v2h-2zM120 2h2v2h-2zM130 2h2v2h-2zM132 2h2v2h-2zM118 4h2v2h-2zM120 4h2v2h-2zM130 4h2v2h-2zM132 4h2v2h-2zM118 6h2v2h-2zM120 6h2v2h-2zM118 8h2v2h-2zM120 8h2v2h-2zM118 10h2v2h-2zM120 10h2v2h-2zM118 12h2v2h-2zM120 12h2v2h-2zM118 14h2v2h-2zM120 14h2v2h-2zM118 16h2v2h-2zM120 16h2v2h-2zM118 18h2v2h-2zM120 18h2v2h-2zM130 18h2v2h-2zM132 18h2v2h-2zM120 20h2v2h-2zM122 20h2v2h-2zM124 20h2v2h-2zM126 20h2v2h-2zM128 20h2v2h-2zM130 20h2v2h-2zM136 6h2v2h-2zM138 6h2v2h-2zM146 6h2v2h-2zM148 6h2v2h-2zM136 8h2v2h-2zM138 8h2v2h-2zM146 8h2v2h-2zM148 8h2v2h-2zM136 10h2v2h-2zM138 10h2v2h-2zM146 10h2v2h-2zM148 10h2v2h-2zM136 12h2v2h-2zM138 12h2v2h-2zM146 12h2v2h-2zM148 12h2v2h-2zM136 14h2v2h-2zM138 14h2v2h-2zM146 14h2v2h-2zM148 14h2v2h-2zM136 16h2v2h-2zM138 16h2v2h-2zM146 16h2v2h-2zM148 16h2v2h-2zM136 18h2v2h-2zM138 18h2v2h-2zM146 18h2v2h-2zM148 18h2v2h-2zM138 20h2v2h-2zM140 20h2v2h-2zM142 20h2v2h-2zM144 20h2v2h-2zM146 20h2v2h-2zM148 20h2v2h-2zM154 6h2v2h-2zM156 6h2v2h-2zM154 8h2v2h-2zM156 8h2v2h-2zM154 10h2v2h-2zM156 10h2v2h-2zM154 12h2v2h-2zM156 12h2v2h-2zM154 14h2v2h-2zM156 14h2v2h-2zM154 16h2v2h-2zM156 16h2v2h-2zM154 18h2v2h-2zM156 18h2v2h-2zM154 20h2v2h-2zM156 20h2v2h-2z"/><g transform="translate(100 -2)"><g class="eye"><path fill="#85faa1" d="M2 0h4v1h1v1h1v2H7v1H6v1H2V5H1V4H0V2h1V1h1z"/><path class="pupil" fill="#08100b" d="M3 2h2v2H3z"/></g></g><g transform="translate(152 -2)"><g class="eye"><path fill="#85faa1" d="M2 0h4v1h1v1h1v2H7v1H6v1H2V5H1V4H0V2h1V1h1z"/><path class="pupil" fill="#08100b" d="M3 2h2v2H3z"/></g></g></svg></h1>
+        <button class="eyeSpot left" aria-label="Left eye, original portrait" title="Left eye · Original photo" aria-controls="pair" aria-pressed="false"></button>
+        <button class="eyeSpot right" aria-label="Right eye, UniGenStereo portrait" title="Right eye · Generated by UniGenStereo" aria-controls="pair" aria-pressed="false"></button>
+      </div>
+      <p class="school">MSCV @ Carnegie Mellon Robotics&nbsp;Institute</p>
+      <p class="interests">Hi, I’m Ice.<br class="wide"> I’m interested in visual perception,<br class="wide"> multimodal learning, and generative models.</p>
+      <!-- The link row sizes itself against this wrapper, not the whole bio: a size
+           container would also trap the signature when it is fixed to the top. -->
+      <div class="fit"><nav aria-label="Contact and profiles">
+        <a href="assets/Yangzhi-Cui-CV.pdf" aria-label="Resume (PDF)" title="Resume (PDF)">Resume</a>
+        <a href="mailto:icec@andrew.cmu.edu">Email</a>
+        <a href="https://scholar.google.com/citations?user=ewygoqYAAAAJ&amp;hl=en" aria-label="Google Scholar"><span class="google">Google </span>Scholar</a>
+        <a href="https://github.com/IceKKKKKKKKKKK">GitHub</a>
+        <a href="https://huggingface.co/stereo-dataset" aria-label="Hugging Face" title="Hugging Face"><span class="hf-full">Hugging Face</span><span class="hf-short">HF</span></a>
+        <a href="https://www.linkedin.com/in/yangzhi-cui/">LinkedIn</a>
+      </nav></div>
+    </div>
+    <div id="media">
+      <p class="album-hint"><svg viewBox="0 0 22 10" width="22" height="10" aria-hidden="true"><path d="M5 1 1 5l4 4M17 1l4 4-4 4M1 5h20" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>swipe to discover more of me.</p>
+      <iframe id="album" title="Interactive portraits of Yangzhi Cui" src="Portraits.html?compact" allow="fullscreen"></iframe>
+      <div id="pair" hidden>
+        <div class="album-hint eye-hint"><span id="eye-label" aria-live="polite"></span><span>hold to compare</span></div>
+        <div class="eye-images" title="Hold for the other eye, or swipe to switch">
+          <img src="assets/eye-left.png" alt="Original left view of Yangzhi by a bear warning sign" width="1266" height="710" draggable="false">
+          <img src="assets/eye-right.webp" alt="Right view of Yangzhi synthesized by UniGenStereo" width="832" height="466" draggable="false" hidden>
+        </div>
+        <div class="pair-nav">
+          <span>UniGenStereo · 4.8 cm</span>
+          <button id="lc" aria-label="Left eye, input">L</button>
+          <button id="rc" aria-label="Right eye, generated">R</button>
+          <button id="back">Back ×</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="research" aria-labelledby="heading">
+    <h2 id="heading">Research</h2>
+    <article id="uni">
+      <div class="paper">
+        <p class="venue">ICLR 2027</p>
+        <h3>UniGenStereo</h3>
+        <p>Unified Stereo Video Generation<br class="wide"> with Flexible Conditioning</p>
+        <p class="authors">Feng Qiao, <span class="me">Yangzhi Cui</span>, Zhaochong An, Zhexiao Xiong, Yu Zhang, Serge Belongie, Nathan Jacobs</p>
+        <div class="links"><a href="https://openreview.net/forum?id=rB2xjPvBAn">Paper</a><button type="button" class="more" aria-expanded="false" aria-controls="uni-details">How it works</button></div>
+      </div>
+      <figure>
+        <div class="picture">
+          <img id="uni-photo" src="assets/research/city-1.webp" alt="UniGenStereo right view of a pedestrian and food carts in Downtown West" width="832" height="468" draggable="false">
+          <video id="city-clip" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+        </div>
+        <figcaption id="scene-tools">
+          <div class="scene-line">
+            <span id="scene-label" title="StereoGenBench · Downtown West · 102.78 cm camera baseline">102.8 cm</span>
+            <div class="switches" role="group" aria-label="UniGenStereo scene">
+              <button data-scene="city" aria-pressed="true" title="Downtown West · StereoGenBench">City (CG)</button>
+              <button data-scene="uni" aria-pressed="false" title="Rendered hall · Figure 3">Hall</button>
+              <button data-scene="lake" aria-pressed="false" title="Real lakeside footage · Figure 2">Lake (real)</button>
+            </div>
+          </div>
+          <div id="hall-controls" class="scene-line" hidden>
+            <label for="baseline">Baseline</label>
+            <input type="range" id="baseline" min="0" max="5" value="2" step="1" aria-label="Choose one of six camera baselines">
+            <output for="baseline">78.3 cm</output>
+          </div>
+          <div id="view-controls" class="scene-line">
+            <button id="clip-play" type="button" aria-label="Play Downtown West clip" title="Play Downtown West clip"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 0v12l10-6z"/></svg></button>
+            <div id="views" role="group" class="switches" aria-label="Compare views at the same instant">
+              <button aria-pressed="false" title="Left camera input">Left input</button>
+              <button aria-pressed="true" title="UniGenStereo predicted right view">Generated</button>
+              <button aria-pressed="false" title="Right camera ground truth">Right GT</button>
+            </div>
+          </div>
+        </figcaption>
+      </figure>
+      <!-- Source: the ICLR 2027 submission linked above (Secs. 3–4, App. A). -->
+      <div class="details" id="uni-details" hidden>
+        <p class="lead">One model with one set of weights turns a monocular video into stereo, whether it is given dense disparity, a calibrated camera baseline, or nothing but the clip.</p>
+        <h4>Architecture</h4>
+        <ol class="flow" aria-label="UniGenStereo pipeline, in order">
+          <li><b>Left video</b><span>monocular input</span></li>
+          <li><b>Geometry head</b><span>predicts g&nbsp;=&nbsp;f/Z</span></li>
+          <li><b>Disparity</b><span>D = B × g, or supplied</span></li>
+          <li><b>Forward warp</b><span>latent, coords, mask</span></li>
+          <li><b>Video DiT</b><span>denoises the right view</span></li>
+          <li><b>Right video</b><span>at baseline B</span></li>
+        </ol>
+        <h4>One model, three inputs</h4>
+        <dl class="spec">
+          <div><dt>G0</dt><dd>Dense disparity is given</dd><dd>used as it is; the geometry head is never invoked</dd></div>
+          <div><dt>G1</dt><dd>Only the baseline B is known</dd><dd>D = B × predicted g</dd></div>
+          <div><dt>G2</dt><dd>Nothing but the video</dd><dd>a standard interpupillary baseline stands in for B</dd></div>
+        </dl>
+        <div class="cols">
+          <div>
+            <h4>Components</h4>
+            <ul class="points">
+              <li>Backbone: Wan2.1-1.3B. Left and right latents share one frame axis, so 3D self-attention runs within and across views.</li>
+              <li>Geometry head: 9.5M parameters reading DiT blocks 8, 14, 20 and 26, with DPT-style fusion and two 3×3×3 temporal convolutions.</li>
+              <li>Conditioning: every disparity source yields the same 27 channels (warped latent 16, coordinates 10, mask 1), so no setting needs its own module.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>What’s new</h4>
+            <ul class="points">
+              <li><b>Predict f/Z, not depth.</b> The ratio is independent of the baseline: one prediction serves every rig, and changing B alone steers the disparity.</li>
+              <li><b>Geometry from the generator.</b> The head reads the video backbone itself instead of calling a separate depth network.</li>
+              <li><b>Two-stage training.</b> Dense ground truth supervises the head first. Then the generation loss reaches it through a differentiable warp, while 14 external stereo datasets supervise geometry only.</li>
+            </ul>
+          </div>
+        </div>
+        <h4>Results</h4>
+        <ul class="stats">
+          <li><b>3 / 3</b><span>input settings led on PSNR, SSIM, LPIPS, FID and FVD (StereoGenBench)</span></li>
+          <li><b>+7.24 dB</b><span>PSNR lead with monocular input alone</span></li>
+          <li><b>R² 0.96</b><span>generated disparity follows the requested baseline, median per scene</span></li>
+          <li><b>+1.9 dB</b><span>PSNR over Eye2Eye on real head-mounted capture</span></li>
+        </ul>
+      </div>
+    </article>
+    <article id="bench">
+      <div class="paper">
+        <p class="venue">arXiv 2026</p>
+        <h3>StereoGenBench</h3>
+        <p>A Synthetic Multi-Camera Benchmark for Stereo Generation under Controlled Baseline Regimes</p>
+        <p class="authors"><span class="me">Yangzhi Cui</span>, Feng Qiao, Nathan Jacobs</p>
+        <div class="links"><a href="https://arxiv.org/abs/2605.23237">Paper</a><a href="https://github.com/mvrl/StereoGenBench">Code</a><a href="https://huggingface.co/datasets/stereo-dataset/stereo-dataset">Dataset</a><button type="button" class="more" aria-expanded="false" aria-controls="bench-details">How it works</button></div>
+      </div>
+      <figure>
+        <div class="picture"><img src="assets/research/bench-0.webp" alt="Blue-lit platform, camera 0" width="1024" height="1024"></div>
+        <figcaption><span>Camera</span><div role="group" aria-label="Select camera" class="switches"></div></figcaption>
+      </figure>
+      <!-- Source: arXiv:2605.23237v1 (Secs. 3–5, Tables 1, 4 and 5). -->
+      <div class="details" id="bench-details" hidden>
+        <p class="lead">A benchmark that makes the camera baseline a controlled variable: every scene is rendered by six calibrated cameras, so the same content exists at many baselines.</p>
+        <h4>How it is built</h4>
+        <ol class="flow" aria-label="StereoGenBench generation pipeline, in order">
+          <li><b>Sample</b><span>scene, lens, rig, camera path</span></li>
+          <li><b>Filter</b><span>visibility, collisions, continuity</span></li>
+          <li><b>Render</b><span>six cameras: RGB and metric depth</span></li>
+          <li><b>Validate</b><span>automatic checks, then a manual pass</span></li>
+          <li><b>Export</b><span>baselines, intrinsics, <i>per-frame</i> poses</span></li>
+        </ol>
+        <h4>Three evaluation tiers</h4>
+        <dl class="spec">
+          <div><dt>G0</dt><dd>Target-view geometry is given</dd><dd>tests synthesis and inpainting under known geometry</dd></div>
+          <div><dt>G1</dt><dd>Target camera is given</dd><dd>baseline and intrinsics, but no depth or disparity</dd></div>
+          <div><dt>G2</dt><dd>Left view only</dd><dd>the method relies on its own implicit geometry</dd></div>
+        </dl>
+        <div class="cols">
+          <div>
+            <h4>Design</h4>
+            <ul class="points">
+              <li>Scenes: an Unreal Engine pipeline proposes a map, character, animation, spawn point and camera path, and renders only the proposals that pass validation.</li>
+              <li>Rig: six cameras on a rectified lateral array, giving up to 15 calibrated pairs of the same scene.</li>
+              <li>Baselines: IPD_Gaussian around 6.38 cm, Uniform over 1–150 cm, and a train-only Pairwise_Uniform family.</li>
+              <li>Per scene: focal length sampled from 18–85 mm; 1280×1280 video, 81 frames at 15 fps.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>What’s new</h4>
+            <ul class="points">
+              <li><b>Baseline as a variable.</b> Most stereo datasets fix the rig at capture time. Here matched content is rendered across calibrated baselines.</li>
+              <li><b>Results by input.</b> Methods are grouped by what they receive, not ranked on a single leaderboard.</li>
+              <li><b>Geometry diagnostics.</b> A match error tracks how stereo-matchable structure changes; a disparity-scale error measures drift from the target camera.</li>
+              <li><b>Open pipeline.</b> Dataset, evaluation code, reference results and the generation pipeline are released.</li>
+            </ul>
+          </div>
+        </div>
+        <h4>At a glance</h4>
+        <ul class="stats">
+          <li><b>8,493</b><span>scenes from 25 maps: 7,754 train, 739 evaluation</span></li>
+          <li><b>15</b><span>calibrated view pairs per scene</span></li>
+          <li><b>1–150 cm</b><span>adjacent camera spacing</span></li>
+          <li><b>11</b><span>public methods in the reference results</span></li>
+        </ul>
+      </div>
+    </article>
+    <article id="genesis">
+      <div class="paper">
+        <p class="venue">ACM SIGSPATIAL 2026 · Oral</p>
+        <h3>Genesis</h3>
+        <p>A Generative Engine for Hierarchical<br class="wide"> Satellite Image Synthesis</p>
+        <p class="authors">Subash Khanal, <span class="me">Yangzhi Cui</span>, Daniel Cher, Eric Xing, Brian Wei, Srikumar Sastry, Nathan Jacobs</p>
+        <div class="links"><a href="https://arxiv.org/abs/2609.02683">Paper</a><a href="https://subash-khanal.github.io/genesis/">Project</a><a href="https://github.com/mvrl/genesis">Code</a><button type="button" class="more" aria-expanded="false" aria-controls="genesis-details">How it works</button></div>
+      </div>
+      <figure>
+        <div class="picture" role="img" aria-label="Genesis, z16. Fields, woods and a village outpainted at z16 around one real satellite tile." title="Genesis · JiT-B/16 · z16 · one real tile (Esri World Imagery), the rest is generated">
+          <img src="assets/research/genesis-outpaint.webp" alt="" width="1024" height="576">
+          <canvas aria-hidden="true" hidden></canvas>
+          <i class="seed-box" aria-hidden="true" hidden></i>
+        </div>
+        <!-- One picture for both generators (genesis.js). Every state of it is our own run of the released models
+             (JiT-B/16, MVRL/genesis) around one real Esri tile (z16 x35116 y22601), kept as the run left it.
+             Outpainting: 50 steps, cfg 1. Super-resolution: the repo's single-canvas pass (src/pyramid/unified_sr.py)
+             with its engine's settings, 50 steps, guidance 2.5, warm start 0.4, DINOv3-sat.
+             genesis-outpaint: the tile outpainted at z16 with the fill loop of demos/app_outpainting_large.py,
+               36 quadrants in the seven rounds the loop filled them in.
+             genesis-z17-sr: the middle of that picture super-resolved to z17, the seed's own four children kept
+               as they were first generated.
+             genesis-z17-op: the seed alone super-resolved to z17, then outpainted at z17, ring by ring in an order
+               of ours in which every new quadrant sees its known neighbours.
+             genesis-z16-op: that z17 picture halved (bicubic) to z16 with the real tile put back, and the rest of
+               the frame outpainted around it in the same order.
+             The scripts and the record of each run are in work/genesis-outpaint (run_sr.py, run_outpaint.py, runs/). -->
+        <figcaption id="genesis-tools">
+          <div class="scene-line">
+            <button id="zoom-play" type="button" aria-label="Super-resolve to z17"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 0v12l10-6z"/></svg>Super-resolve</button>
+            <div id="zoom-steps" role="group" aria-label="Zoom level of the picture" class="switches">
+              <button aria-pressed="true" title="z16 · the level of the seed tile">z16</button>
+              <button aria-pressed="false" title="z17 · one super-resolution step, ×2">z17</button>
+            </div>
+          </div>
+          <div class="scene-line">
+            <button id="fill-play" type="button" aria-label="Outpaint the rest of this frame"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 0v12l10-6z"/></svg>Outpaint</button>
+            <div id="fill-steps" role="group" aria-label="How much of the frame is generated" class="switches">
+              <button aria-pressed="false" title="Only the seed: one real tile · Esri World Imagery · z16">Seed</button>
+              <button aria-pressed="true" title="The rest of the z16 frame, generated around it">Filled</button>
+            </div>
+          </div>
+        </figcaption>
+      </figure>
+      <!-- Seed tile: Esri World Imagery. Credits: Esri, Maxar, Earthstar Geographics, and the GIS User Community.
+           The page has no credit line; the titles of the picture and of the Seed button name the source. -->
+      <!-- Source: arXiv:2609.02683v2 (Secs. 3–6, Algorithm 1, Tables 1 and 6). -->
+      <div class="details" id="genesis-details" hidden>
+        <p class="lead">From a few seed tiles at any zoom level and position, Genesis completes the whole map pyramid, consistent across scales and seamless between neighbours.</p>
+        <h4>Architecture</h4>
+        <ol class="flow" aria-label="Genesis pyramid completion, in order">
+          <li><b>Seeds</b><span>any zoom, any position</span></li>
+          <li><b>Align</b><span>to one working level</span></li>
+          <li><b>Outpaint</b><span>complete that level</span></li>
+          <li><b>Super-resolve</b><span>×2 down to the leaves</span></li>
+          <li><b>Repair</b><span>re-outpaint worst seams</span></li>
+          <li><b>Downsample</b><span>fill coarser levels</span></li>
+        </ol>
+        <h4>Three operators on the quadtree</h4>
+        <dl class="spec">
+          <div><dt>SR</dt><dd>Vertical, generative</dd><dd>one 256×256 parent → 512×512 mosaic of its four children</dd></div>
+          <div><dt>OP</dt><dd>Horizontal, generative</dd><dd>completes a tile from any subset of its known quadrants</dd></div>
+          <div><dt>÷2</dt><dd>Vertical, deterministic</dd><dd>bicubic downsampling, so parents equal their children</dd></div>
+        </dl>
+        <div class="cols">
+          <div>
+            <h4>Components</h4>
+            <ul class="points">
+              <li>Both generators are JiT flow-matching transformers that work directly in pixel space, with no VAE.</li>
+              <li>SR cross-attends to parent pixel tokens and frozen satellite-pretrained DINOv3 tokens; the zoom level enters through AdaLN.</li>
+              <li>OP attends only to known patches and restores known pixels after every sampling step, so seeds are preserved exactly.</li>
+              <li>The engine outpaints the most-constrained windows first, then super-resolves the stitched mosaic in one seam-free pass.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>What’s new</h4>
+            <ul class="points">
+              <li><b>A new task.</b> Multi-scale tile completion: fill a whole quadtree from sparse seeds, consistent vertically and horizontally.</li>
+              <li><b>One engine, two directions.</b> Earlier models extend imagery across space or refine it across scale. Composing both lets any seed reach any other tile.</li>
+              <li><b>Built for satellite tiles.</b> Parent pixels and DINOv3 semantics anchor each refinement; zoom-conditioned AdaLN sets the scale.</li>
+              <li><b>dense500.</b> 500 fully observed depth-4 quadtrees of 85 tiles each, with pyramid-level metrics.</li>
+            </ul>
+          </div>
+        </div>
+        <h4>Results</h4>
+        <ul class="stats">
+          <li><b>12.64</b><span>mean FID, super-resolution (<i>Genesis-H</i>); next-best baseline 28.70</span></li>
+          <li><b>9.12</b><span>mean FID, outpainting (<i>Genesis-H</i>); next-best baseline 10.48</span></li>
+          <li><b>76 → 0.6 m/px</b><span>ground resolution spanned by dense500</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+  <section id="education" aria-labelledby="education-heading">
+    <h2 id="education-heading">Education</h2>
+    <!-- A school is a pixel emblem beside its record. The emblem opens what is behind it: honours and GPA
+         under the record, and that school's photo albums across the section. One school is open at a time.
+         The albums are one photo at a time (edu.js, edu.css): the photo, its caption, time and coordinates,
+         and a pixel map of the city with a pin for each photo. Everything between the edu-gallery markers
+         is written by work/edu-gallery-build.py from Documents/Education-Photo-Selection; to change a
+         caption, a photo or a coordinate, change it there and run the script again. -->
+    <div class="campuses">
+      <div class="school-record" data-school="cmu">
+        <button class="emblem" type="button" aria-expanded="false" aria-controls="cmu-albums" aria-label="Carnegie Mellon: GPA and photo albums"><svg viewBox="0 0 24 17" aria-hidden="true"><path class="main" d="M15 0h1v1h-1zM18 0h1v1h-1zM2 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM2 2h2v1h-2zM15 2h2v1h-2zM18 2h2v1h-2zM2 3h2v1h-2zM15 3h5v1h-5zM2 4h3v1h-3zM15 4h9v1h-9zM2 5h3v1h-3zM15 5h2v1h-2zM18 5h6v1h-6zM2 6h4v1h-4zM15 6h9v1h-9zM1 7h17v1h-17zM20 7h4v1h-4zM1 8h17v1h-17zM20 8h4v1h-4zM1 9h18v1h-18zM20 9h4v1h-4zM1 10h18v1h-18zM21 10h2v1h-2zM1 11h18v1h-18zM1 12h18v1h-18zM1 13h18v1h-18zM2 14h5v1h-5zM8 14h5v1h-5zM14 14h5v1h-5zM2 15h4v1h-4zM15 15h4v1h-4zM2 16h5v1h-5zM15 16h5v1h-5z"/><path class="lit" d="M17 5h1v1h-1z"/></svg></button>
+        <div>
+          <p class="years"><time datetime="2026-08">Aug 2026</time> – <time datetime="2027-12">Dec 2027</time> (expected)</p>
+          <h3>Carnegie Mellon University<br>Robotics Institute</h3>
+          <p>M.S. in Computer Vision</p>
+          <ul class="honors">
+            <li class="gpa"><span>GPA <b>4.0</b></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="school-record" data-school="washu">
+        <button class="emblem" type="button" aria-expanded="false" aria-controls="washu-albums" aria-label="Washington University: honours, GPA and photo albums"><svg viewBox="0 0 24 16" aria-hidden="true"><path class="main" d="M9 0h5v1h-5zM6 1h10v1h-10zM3 2h14v1h-14zM19 2h2v1h-2zM2 3h20v1h-20zM1 4h22v1h-22zM1 5h19v1h-19zM21 5h3v1h-3zM0 6h24v1h-24zM0 7h24v1h-24zM0 8h20v1h-20zM21 8h2v1h-2zM0 9h20v1h-20zM1 10h19v1h-19zM1 11h9v1h-9zM12 11h8v1h-8zM1 12h4v1h-4zM6 12h4v1h-4zM12 12h3v1h-3zM16 12h4v1h-4zM1 13h4v1h-4zM7 13h3v1h-3zM12 13h3v1h-3zM17 13h3v1h-3zM1 14h4v1h-4zM7 14h3v1h-3zM12 14h3v1h-3zM17 14h3v1h-3zM1 15h5v1h-5zM7 15h4v1h-4zM12 15h4v1h-4zM17 15h4v1h-4z"/><path class="lit" d="M20 5h1v1h-1z"/></svg></button>
+        <div>
+          <p class="years"><time datetime="2022-08">Aug 2022</time> – <time datetime="2025-12">Dec 2025</time></p>
+          <h3>Washington University in St. Louis</h3>
+          <p>B.S. in Computer Science<br>Minor in Mathematics</p>
+          <ul class="honors">
+            <li><span>Magna Cum Laude</span></li>
+            <li><span>Dean’s List</span></li>
+            <li class="gpa"><span>GPA <b>3.93</b></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="albums" id="cmu-albums" hidden>
+        <p class="albums-of"><span>Carnegie Mellon University</span> · <span>Albums</span></p>
+        <!-- edu-gallery:cmu -->
+        <div class="roll" data-school="cmu" role="region" aria-roledescription="carousel" aria-label="Carnegie Mellon photographs">
+          <div class="roll-view"><div class="roll-stage" tabindex="0" role="group" aria-label="Photo. Tap the right half or swipe left for the next one; the left half or a swipe right goes back.">
+            <img src="assets/education/22-in-good-company.webp" width="960" height="1280" alt="Outside Gates, under the CMU banner" style="object-position:50% 90%" decoding="async">
+            <img src="assets/education/09-across-the-valley.webp" width="960" height="1280" alt="A gray November afternoon" style="object-position:50% 38%" decoding="async" loading="lazy">
+            <img src="assets/education/05-windows-in-the-blue.webp" width="960" height="1707" alt="Gates windows and blue sky" style="object-position:50% 41%" decoding="async" loading="lazy">
+            <img src="assets/education/07-two-minutes-to-noon.webp" width="1280" height="960" alt="Fall trees on the South Side" style="object-position:50% 53%" decoding="async" loading="lazy">
+            <img src="assets/education/01-a-walk-toward-gates.webp" width="960" height="1707" alt="Walking to Gates" style="object-position:50% 58%" decoding="async" loading="lazy">
+            <img src="assets/education/08-down-to-the-river.webp" width="1280" height="960" alt="Steps down to the river" style="object-position:50% 55%" decoding="async" loading="lazy">
+            <img src="assets/education/02-a-little-more-sky.webp" width="1280" height="720" alt="Gates from below" style="object-position:45% 47%" decoding="async" loading="lazy">
+            <img src="assets/education/06-a-city-in-passing.webp" width="960" height="1707" alt="Downtown Pittsburgh from the car" style="object-position:50% 59%" decoding="async" loading="lazy">
+            <img src="assets/education/04-below-the-railing.webp" width="960" height="1707" alt="A walkway to a side door on campus" style="object-position:50% 45%" decoding="async" loading="lazy">
+            <img src="assets/education/23-a-break-in-the-clouds.webp" width="960" height="1702" alt="The Cathedral of Learning from the steps" style="object-position:50% 42%" decoding="async" loading="lazy">
+          </div></div>
+          <div class="roll-side">
+            <div class="roll-notes">
+              <div class="roll-note" id="photo-cmu-22"><p class="where">CMU · Gates Center</p><h4>Outside Gates, under the CMU banner</h4><dl><dt>Time</dt><dd><time datetime="2026-05">May 2026</time></dd><dt>Coordinates</dt><dd>≈ 40.443° N, 79.945° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-09"><p class="where">Pittsburgh · South Side</p><h4>A gray November afternoon</h4><dl><dt>Time</dt><dd><time datetime="2026-11-07T14:11">2026-11-07 14:11</time></dd><dt>Coordinates</dt><dd>≈ 40.43° N, 79.99° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-05"><p class="where">CMU · Gates Center</p><h4>Gates windows and blue sky</h4><dl><dt>Time</dt><dd><time datetime="2026-05-12T15:18">2026-05-12 15:18</time></dd><dt>Coordinates</dt><dd>40.444° N, 79.945° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-07"><p class="where">Pittsburgh · South Side</p><h4>Fall trees on the South Side</h4><dl><dt>Time</dt><dd><time datetime="2026-10-26T11:58">2026-10-26 11:58</time></dd><dt>Coordinates</dt><dd>≈ 40.43° N, 79.99° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-01"><p class="where">CMU · Gates Center</p><h4>Walking to Gates</h4><dl><dt>Time</dt><dd><time datetime="2026-05-12T15:15">2026-05-12 15:15</time></dd><dt>Coordinates</dt><dd>40.444° N, 79.946° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-08"><p class="where">Pittsburgh · South Side</p><h4>Steps down to the river</h4><dl><dt>Time</dt><dd><time datetime="2026-10-26T13:02">2026-10-26 13:02</time></dd><dt>Coordinates</dt><dd>≈ 40.43° N, 79.99° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-02"><p class="where">CMU · Gates Center</p><h4>Gates from below</h4><dl><dt>Time</dt><dd><time datetime="2026-05-12T15:36">2026-05-12 15:36</time></dd><dt>Coordinates</dt><dd>40.443° N, 79.945° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-06"><p class="where">Pittsburgh · Station Square</p><h4>Downtown Pittsburgh from the car</h4><dl><dt>Time</dt><dd><time datetime="2026-09-01T18:31">2026-09-01 18:31</time></dd><dt>Coordinates</dt><dd>40.433° N, 80.004° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-04"><p class="where">CMU · Gates Center</p><h4>A walkway to a side door on campus</h4><dl><dt>Time</dt><dd><time datetime="2026-05-12T15:15">2026-05-12 15:15</time></dd><dt>Coordinates</dt><dd>40.444° N, 79.946° W</dd></dl></div>
+              <div class="roll-note" id="photo-cmu-23"><p class="where">Pittsburgh · Oakland</p><h4>The Cathedral of Learning from the steps</h4><dl><dt>Coordinates</dt><dd>≈ 40.44° N, 79.96° W</dd></dl></div>
+            </div>
+            <div class="roll-map" role="img" aria-label="Pixel map of Pittsburgh, with a pin where each photo was taken"><svg viewBox="0 0 90 44" aria-hidden="true"><defs><pattern id="dots-cmu" width="1" height="1" patternUnits="userSpaceOnUse"><rect class="land" x=".42" y=".42" width=".16" height=".16"/></pattern><pattern id="gaps-cmu" width="1" height="1" patternUnits="userSpaceOnUse"><path class="gap" d="M0 0h1v.16h-1zM0 0h.16v1h-.16z"/></pattern></defs><rect width="90" height="44" fill="url(#dots-cmu)"/><path class="park" d="M71 21h6v1h-6zM70 22h9v1h-9zM69 23h12v1h-12zM69 24h14v1h-14zM69 25h15v1h-15zM69 26h15v1h-15zM69 27h15v1h-15zM69 28h15v1h-15zM69 29h15v1h-15zM69 30h15v1h-15zM70 31h14v1h-14zM71 32h12v1h-12zM72 33h10v1h-10zM73 34h8v1h-8zM74 35h6v1h-6z"/><path class="water" d="M44 0h5v1h-5zM0 1h1v1h-1zM43 1h5v1h-5zM0 2h1v1h-1zM42 2h5v1h-5zM0 3h2v1h-2zM41 3h5v1h-5zM0 4h2v1h-2zM40 4h4v1h-4zM0 5h3v1h-3zM39 5h4v1h-4zM0 6h3v1h-3zM38 6h4v1h-4zM0 7h4v1h-4zM37 7h4v1h-4zM0 8h4v1h-4zM36 8h4v1h-4zM1 9h4v1h-4zM35 9h4v1h-4zM1 10h5v1h-5zM34 10h4v1h-4zM2 11h4v1h-4zM33 11h4v1h-4zM3 12h4v1h-4zM32 12h4v1h-4zM3 13h4v1h-4zM30 13h5v1h-5zM4 14h4v1h-4zM28 14h6v1h-6zM4 15h5v1h-5zM26 15h6v1h-6zM5 16h7v1h-7zM23 16h8v1h-8zM5 17h9v1h-9zM19 17h10v1h-10zM7 18h19v1h-19zM9 19h14v1h-14zM12 20h7v1h-7zM14 21h5v1h-5zM16 22h4v1h-4zM17 23h4v1h-4zM18 24h5v1h-5zM19 25h5v1h-5zM21 26h5v1h-5zM22 27h6v1h-6zM24 28h5v1h-5zM26 29h8v1h-8zM40 29h12v1h-12zM27 30h27v1h-27zM29 31h20v1h-20zM50 31h6v1h-6zM52 32h6v1h-6zM54 33h6v1h-6zM56 34h6v1h-6zM58 35h4v1h-4zM60 36h3v1h-3zM60 37h3v1h-3zM61 38h3v1h-3zM62 39h3v1h-3zM62 40h3v1h-3zM63 41h3v1h-3zM63 42h4v1h-4zM64 43h3v1h-3z"/><g class="pins"><rect class="pin" data-n="0" x="73" y="19" width="1" height="1"/><rect class="pin" data-n="1" x="40" y="34" width="1" height="1"/><rect class="pin" data-n="2" x="73" y="19" width="1" height="1"/><rect class="pin" data-n="3" x="40" y="34" width="1" height="1"/><rect class="pin" data-n="4" x="73" y="19" width="1" height="1"/><rect class="pin" data-n="5" x="40" y="34" width="1" height="1"/><rect class="pin" data-n="6" x="73" y="19" width="1" height="1"/><rect class="pin" data-n="7" x="25" y="30" width="1" height="1"/><rect class="pin" data-n="8" x="73" y="19" width="1" height="1"/><rect class="pin" data-n="9" x="63" y="22" width="1" height="1"/></g><rect width="90" height="44" fill="url(#gaps-cmu)"/><g class="mark" style="transform:translate(73px,19px)"><rect class="ring" x="-1" y="-1" width="3" height="3"/><path class="here" d="M0 0h1v1h-1zM-2 0h1v1h-1zM2 0h1v1h-1zM0 -2h1v1h-1zM0 2h1v1h-1z"/></g></svg><span class="label" style="left:33.3%;top:59.2%">DOWNTOWN</span><span class="label" style="left:69.9%;top:37.4%">OAKLAND</span><span class="label" style="left:83.9%;top:36.5%">CMU</span><span class="label" style="left:44.9%;top:87.5%">SOUTH SIDE</span><span class="label river" style="left:40.5%;top:14.7%">ALLEGHENY</span><span class="label river" style="left:58.6%;top:76.6%">MONONGAHELA</span><span class="label river" style="left:10.2%;top:28.3%">OHIO</span><span class="city">PITTSBURGH, PA</span><span class="scale" style="width:10.7%">1 km</span></div>
+          </div>
+        </div>
+        <!-- /edu-gallery:cmu -->
+      </div>
+      <div class="albums" id="washu-albums" hidden>
+        <p class="albums-of"><span>Washington University in St. Louis</span> · <span>Albums</span></p>
+        <!-- edu-gallery:washu -->
+        <div class="roll" data-school="washu" role="region" aria-roledescription="carousel" aria-label="Washington University photographs">
+          <div class="roll-view"><div class="roll-stage" tabindex="0" role="group" aria-label="Photo. Tap the right half or swipe left for the next one; the left half or a swipe right goes back.">
+            <img src="assets/education/21-a-line-of-light.webp" width="960" height="1440" alt="In the sun, graduation week" style="object-position:50% 20%" decoding="async">
+            <img src="assets/education/26-arch-from-market-street.webp" width="960" height="1281" alt="The Arch from Market Street" style="object-position:50% 70%" decoding="async" loading="lazy">
+            <img src="assets/education/13-from-the-stands.webp" width="960" height="1707" alt="The ceremony from the stands" style="object-position:50% 51%" decoding="async" loading="lazy">
+            <img src="assets/education/30-kennedy-forest-snow.webp" width="1280" height="960" alt="Snow in Kennedy Forest, by the zoo" style="object-position:50% 50%" decoding="async" loading="lazy">
+            <img src="assets/education/28-after-the-tornado.webp" width="1280" height="827" alt="After the tornado, from my window" style="object-position:50% 50%" decoding="async" loading="lazy">
+            <img src="assets/education/20-the-length-of-august.webp" width="1280" height="720" alt="The first week of fall term" style="object-position:50% 25%" decoding="async" loading="lazy">
+            <img src="assets/education/27-art-museum.webp" width="960" height="1708" alt="Assyrian statues at the art museum" style="object-position:50% 22%" decoding="async" loading="lazy">
+            <img src="assets/education/12-before-the-shutter.webp" width="1280" height="721" alt="With a friend, graduation week" style="object-position:50% 46%" decoding="async" loading="lazy">
+            <img src="assets/education/14-seven-thirteen.webp" width="1280" height="960" alt="Sunrise over campus" style="object-position:50% 60%" decoding="async" loading="lazy">
+            <img src="assets/education/16-fine-lines.webp" width="960" height="1280" alt="Dawn behind the trees" style="object-position:50% 52%" decoding="async" loading="lazy">
+            <img src="assets/education/29-museum-in-fog.webp" width="1280" height="856" alt="The art museum in the fog at night" style="object-position:50% 50%" decoding="async" loading="lazy">
+            <img src="assets/education/18-the-last-day-of-march.webp" width="960" height="1280" alt="A daffodil on the last day of March" style="object-position:50% 44%" decoding="async" loading="lazy">
+            <img src="assets/education/10-beneath-the-arch.webp" width="960" height="1440" alt="In my gown under the Brookings arch" style="object-position:50% 50%" decoding="async" loading="lazy">
+            <img src="assets/education/24-genesis-whiteboard.webp" width="1280" height="720" alt="Discussion on GENESIS with lab mates" style="object-position:50% 45%" decoding="async" loading="lazy">
+            <img src="assets/education/19-a-late-crossing.webp" width="960" height="1280" alt="Sunset on Shepley Drive" style="object-position:50% 40%" decoding="async" loading="lazy">
+            <img src="assets/education/17-along-the-seam.webp" width="960" height="1707" alt="A path in early spring" style="object-position:50% 42%" decoding="async" loading="lazy">
+            <img src="assets/education/15-a-pause-on-the-lawn.webp" width="960" height="1280" alt="On the lawn at sunrise" style="object-position:50% 70%" decoding="async" loading="lazy">
+          </div></div>
+          <div class="roll-side">
+            <div class="roll-notes">
+              <div class="roll-note" id="photo-washu-21"><p class="where">WashU · Brookings Hall</p><h4>In the sun, graduation week</h4><dl><dt>Time</dt><dd><time datetime="2026-05">May 2026</time></dd><dt>Coordinates</dt><dd>≈ 38.648° N, 90.305° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-26"><p class="where">St. Louis · Downtown</p><h4>The Arch from Market Street</h4><dl><dt>Coordinates</dt><dd>≈ 38.628° N, 90.200° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-13"><p class="where">WashU · Field House</p><h4>The ceremony from the stands</h4><dl><dt>Time</dt><dd><time datetime="2026-05">May 2026</time></dd><dt>Coordinates</dt><dd>≈ 38.649° N, 90.315° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-30"><p class="where">Forest Park · Kennedy Forest</p><h4>Snow in Kennedy Forest, by the zoo</h4><dl><dt>Time</dt><dd><time datetime="2025-01-17T13:21">2025-01-17 13:21</time></dd><dt>Coordinates</dt><dd>≈ 38.633° N, 90.301° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-28"><p class="where">St. Louis · Skinker DeBaliviere</p><h4>After the tornado, from my window</h4><dl><dt>Time</dt><dd><time datetime="2025-05-16T14:51">2025-05-16 14:51</time></dd><dt>Coordinates</dt><dd>≈ 38.65° N, 90.29° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-20"><p class="where">WashU · Mudd Field</p><h4>The first week of fall term</h4><dl><dt>Time</dt><dd><time datetime="2023-08">Aug 2023</time></dd><dt>Coordinates</dt><dd>≈ 38.649° N, 90.311° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-27"><p class="where">St. Louis · Art Museum</p><h4>Assyrian statues at the art museum</h4><dl><dt>Coordinates</dt><dd>≈ 38.639° N, 90.294° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-12"><p class="where">WashU · East End</p><h4>With a friend, graduation week</h4><dl><dt>Time</dt><dd><time datetime="2026-05">May 2026</time></dd><dt>Coordinates</dt><dd>≈ 38.648° N, 90.304° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-14"><p class="where">WashU · Mudd Field</p><h4>Sunrise over campus</h4><dl><dt>Time</dt><dd><time datetime="2022-10-29T07:13">2022-10-29 07:13</time></dd><dt>Coordinates</dt><dd>38.649° N, 90.312° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-16"><p class="where">WashU · Olin Library</p><h4>Dawn behind the trees</h4><dl><dt>Time</dt><dd><time datetime="2022-10-29T07:21">2022-10-29 07:21</time></dd><dt>Coordinates</dt><dd>38.648° N, 90.308° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-29"><p class="where">Forest Park · Golf Course</p><h4>The art museum in the fog at night</h4><dl><dt>Time</dt><dd><time datetime="2025-01-30T22:44">2025-01-30 22:44</time></dd><dt>Coordinates</dt><dd>38.643° N, 90.291° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-18"><p class="where">WashU · Forsyth Boulevard</p><h4>A daffodil on the last day of March</h4><dl><dt>Time</dt><dd><time datetime="2023-03-31T12:53">2023-03-31 12:53</time></dd><dt>Coordinates</dt><dd>38.647° N, 90.311° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-10"><p class="where">WashU · Brookings Hall</p><h4>In my gown under the Brookings arch</h4><dl><dt>Time</dt><dd><time datetime="2026-05">May 2026</time></dd><dt>Coordinates</dt><dd>≈ 38.648° N, 90.305° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-24"><p class="where">WashU · Danforth Campus</p><h4>Discussion on <a href="#genesis-details">GENESIS</a> with lab mates</h4><dl><dt>Coordinates</dt><dd>≈ 38.647° N, 90.308° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-19"><p class="where">WashU · South 40</p><h4>Sunset on Shepley Drive</h4><dl><dt>Time</dt><dd><time datetime="2023-03-28T18:32">2023-03-28 18:32</time></dd><dt>Coordinates</dt><dd>38.645° N, 90.313° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-17"><p class="where">WashU · Campus walk</p><h4>A path in early spring</h4><dl><dt>Time</dt><dd><time datetime="2023-03">Mar 2023</time></dd><dt>Coordinates</dt><dd>≈ 38.647° N, 90.308° W</dd></dl></div>
+              <div class="roll-note" id="photo-washu-15"><p class="where">WashU · Mudd Field</p><h4>On the lawn at sunrise</h4><dl><dt>Time</dt><dd><time datetime="2022-10-29T07:16">2022-10-29 07:16</time></dd><dt>Coordinates</dt><dd>38.649° N, 90.311° W</dd></dl></div>
+            </div>
+            <div class="roll-map" role="img" aria-label="Pixel map of St. Louis, with a pin where each photo was taken"><svg viewBox="0 0 90 40" aria-hidden="true"><defs><pattern id="dots-washu" width="1" height="1" patternUnits="userSpaceOnUse"><rect class="land" x=".42" y=".42" width=".16" height=".16"/></pattern><pattern id="gaps-washu" width="1" height="1" patternUnits="userSpaceOnUse"><path class="gap" d="M0 0h1v.16h-1zM0 0h.16v1h-.16z"/></pattern></defs><rect width="90" height="40" fill="url(#dots-washu)"/><path class="park" d="M12 15h4v1h-4zM12 16h12v1h-12zM12 17h19v1h-19zM12 18h19v1h-19zM12 19h19v1h-19zM12 20h19v1h-19zM11 21h20v1h-20zM11 22h20v1h-20zM11 23h20v1h-20zM11 24h20v1h-20zM16 25h15v1h-15zM25 26h6v1h-6z"/><path class="water" d="M71 0h3v1h-3zM71 1h3v1h-3zM71 2h3v1h-3zM71 3h4v1h-4zM71 4h4v1h-4zM72 5h3v1h-3zM72 6h3v1h-3zM72 7h3v1h-3zM72 8h3v1h-3zM72 9h4v1h-4zM72 10h4v1h-4zM73 11h3v1h-3zM73 12h3v1h-3zM73 13h3v1h-3zM73 14h3v1h-3zM73 15h4v1h-4zM73 16h4v1h-4zM74 17h3v1h-3zM74 18h3v1h-3zM73 19h4v1h-4zM73 20h4v1h-4zM73 21h4v1h-4zM73 22h4v1h-4zM73 23h4v1h-4zM73 24h3v1h-3zM73 25h3v1h-3zM73 26h4v1h-4zM73 27h4v1h-4zM73 28h3v1h-3zM73 29h3v1h-3zM72 30h4v1h-4zM72 31h3v1h-3zM72 32h3v1h-3zM71 33h4v1h-4zM71 34h3v1h-3zM71 35h3v1h-3zM71 36h3v1h-3zM71 37h3v1h-3zM71 38h3v1h-3zM71 39h3v1h-3z"/><path class="spot" d="M69 26h3v1h-3zM68 27h1v3h-1zM72 27h1v3h-1z"><title>Gateway Arch</title></path><g class="pins"><rect class="pin" data-n="0" x="10" y="14" width="1" height="1"/><rect class="pin" data-n="1" x="64" y="27" width="1" height="1"/><rect class="pin" data-n="2" x="5" y="14" width="1" height="1"/><rect class="pin" data-n="3" x="12" y="24" width="1" height="1"/><rect class="pin" data-n="4" x="15" y="12" width="1" height="1"/><rect class="pin" data-n="5" x="7" y="14" width="1" height="1"/><rect class="pin" data-n="6" x="15" y="20" width="1" height="1"/><rect class="pin" data-n="7" x="11" y="15" width="1" height="1"/><rect class="pin" data-n="8" x="7" y="14" width="1" height="1"/><rect class="pin" data-n="9" x="9" y="14" width="1" height="1"/><rect class="pin" data-n="10" x="17" y="17" width="1" height="1"/><rect class="pin" data-n="11" x="7" y="15" width="1" height="1"/><rect class="pin" data-n="12" x="10" y="14" width="1" height="1"/><rect class="pin" data-n="13" x="8" y="15" width="1" height="1"/><rect class="pin" data-n="14" x="6" y="16" width="1" height="1"/><rect class="pin" data-n="15" x="8" y="15" width="1" height="1"/><rect class="pin" data-n="16" x="7" y="14" width="1" height="1"/></g><rect width="90" height="40" fill="url(#gaps-washu)"/><g class="mark" style="transform:translate(10px,14px)"><rect class="ring" x="-1" y="-1" width="3" height="3"/><path class="here" d="M0 0h1v1h-1zM-2 0h1v1h-1zM2 0h1v1h-1zM0 -2h1v1h-1zM0 2h1v1h-1z"/></g></svg><span class="label" style="left:8.2%;top:27.6%">WASHU</span><span class="label" style="left:27.6%;top:54.9%">FOREST PARK</span><span class="label" style="left:59.9%;top:82.5%">GATEWAY ARCH</span><span class="label river" style="left:69.0%;top:9.3%">MISSISSIPPI</span><span class="city">ST. LOUIS, MO</span><span class="scale" style="width:13.1%">2 km</span></div>
+          </div>
+        </div>
+        <!-- /edu-gallery:washu -->
+      </div>
+    </div>
+  </section>
+  <!-- Personal life. The circuits are pixel tracings of the open outlines in bacinger/f1-circuits, by Tomislav Bacinger (MIT); data-lap
+       is one lap from the start line, as a first cell and then a direction, 0 to 7, for each step. The weapons and
+       the champions' figures are drawn for this page. life.js picks the circuit and runs the car, opens the
+       figure behind a weapon, and fills and plays the chess board, which stays hidden until that file has run.
+       Each of the three is behind a pixel logo that opens it, one at a time, as a school's emblem does above
+       (hobby.js, hobby.css). Opened by hand a panel arrives in the order of its data-step numbers, and a part with
+       the class "keyed" is typed. The logos are drawn for this page: work/life-logos.cjs holds them as maps. -->
+  <section id="life" aria-labelledby="life-heading">
+    <h2 id="life-heading">Personal Life</h2>
+    <div class="hobbies">
+      <div class="hobby" data-hobby="f1">
+        <button class="crest" type="button" aria-expanded="false" aria-controls="f1-panel" aria-label="Formula 1: the team, the driver and the circuits"><svg viewBox="0 0 32 8" aria-hidden="true"><path class="main" d="M9 0h17v1h-17zM7 1h18v1h-18zM5 2h4v1h-4zM4 3h4v1h-4zM10 3h13v1h-13zM3 4h4v1h-4zM8 4h14v1h-14zM2 5h4v1h-4zM7 5h4v1h-4zM1 6h4v1h-4zM6 6h4v1h-4zM0 7h4v1h-4zM5 7h4v1h-4z"/><path class="lit" d="M27 0h5v1h-5zM26 1h5v1h-5zM25 2h5v1h-5zM24 3h5v1h-5zM23 4h5v1h-5zM22 5h5v1h-5zM21 6h5v1h-5zM20 7h5v1h-5z"/></svg></button>
+        <h3>Formula 1</h3>
+      </div>
+      <div class="hobby" data-hobby="league">
+        <button class="crest" type="button" aria-expanded="false" aria-controls="league-panel" aria-label="League of Legends: champions, rank, lane and team"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="main" d="M12 1h3v1h-3zM12 2h4v1h-4zM3 3h2v1h-2zM14 3h3v1h-3zM2 4h2v1h-2zM16 4h2v1h-2zM1 5h3v1h-3zM16 5h3v1h-3zM1 6h2v1h-2zM17 6h2v1h-2zM1 7h2v1h-2zM17 7h2v1h-2zM0 8h2v1h-2zM18 8h2v1h-2zM0 9h2v1h-2zM18 9h2v1h-2zM0 10h2v1h-2zM18 10h2v1h-2zM0 11h2v1h-2zM18 11h2v1h-2zM1 12h2v1h-2zM17 12h2v1h-2zM1 13h2v1h-2zM17 13h2v1h-2zM1 14h3v1h-3zM17 14h2v1h-2zM2 15h2v1h-2zM3 16h2v1h-2z"/><path class="lit" d="M4 0h7v1h-7zM4 1h7v1h-7zM6 2h4v1h-4zM6 3h4v1h-4zM6 4h4v1h-4zM6 5h4v1h-4zM6 6h4v1h-4zM6 7h4v1h-4zM6 8h4v1h-4zM6 9h4v1h-4zM6 10h4v1h-4zM6 11h4v1h-4zM6 12h4v1h-4zM6 13h4v1h-4zM6 14h4v1h-4zM6 15h10v1h-10zM6 16h11v1h-11zM6 17h12v1h-12zM5 18h13v1h-13z"/></svg></button>
+        <h3>League of Legends</h3>
+      </div>
+      <div class="hobby" data-hobby="chess" hidden>
+        <button class="crest" type="button" aria-expanded="false" aria-controls="chess-panel" aria-label="Chess: a board to play on"><svg viewBox="0 0 14 16" aria-hidden="true"><path class="main" d="M0 0h3v1h-3zM5 0h4v1h-4zM11 0h3v1h-3zM0 1h3v1h-3zM5 1h4v1h-4zM11 1h3v1h-3zM0 2h14v1h-14zM0 3h14v1h-14zM1 4h12v1h-12zM2 5h10v1h-10zM3 6h8v1h-8zM3 7h3v1h-3zM8 7h3v1h-3zM3 8h3v1h-3zM8 8h3v1h-3zM3 9h3v1h-3zM8 9h3v1h-3zM3 10h8v1h-8zM3 11h8v1h-8zM2 12h10v1h-10zM1 13h12v1h-12zM0 14h14v1h-14zM0 15h14v1h-14z"/><path class="lit" d="M6 7h2v1h-2zM6 8h2v1h-2zM6 9h2v1h-2z"/></svg></button>
+        <h3>Chess</h3>
+      </div>
+    </div>
+    <div class="hobby-panel" id="f1-panel">
+    <article id="f1">
+      <div class="paper">
+        <p class="team"><svg class="mark staged" data-step="1" data-hold="260" viewBox="0 0 46 14" aria-hidden="true"><path class="main" d="M1 1h2v1h-2zM43 1h2v1h-2zM0 2h1v1h-1zM18 2h1v1h-1zM27 2h1v1h-1zM45 2h1v1h-1zM0 3h1v1h-1zM10 3h3v1h-3zM19 3h1v1h-1zM26 3h1v1h-1zM33 3h3v1h-3zM45 3h1v1h-1zM1 4h1v1h-1zM8 4h7v1h-7zM19 4h2v1h-2zM25 4h2v1h-2zM31 4h7v1h-7zM44 4h1v1h-1zM2 5h13v1h-13zM17 5h3v1h-3zM26 5h3v1h-3zM31 5h13v1h-13zM2 6h18v1h-18zM26 6h18v1h-18zM3 7h18v1h-18zM25 7h18v1h-18zM3 8h9v1h-9zM13 8h8v1h-8zM25 8h8v1h-8zM34 8h9v1h-9zM2 9h5v1h-5zM10 9h4v1h-4zM17 9h4v1h-4zM25 9h4v1h-4zM32 9h4v1h-4zM39 9h5v1h-5zM1 10h4v1h-4zM11 10h3v1h-3zM19 10h1v1h-1zM26 10h1v1h-1zM32 10h3v1h-3zM41 10h4v1h-4zM0 11h3v1h-3zM12 11h1v1h-1zM14 11h2v1h-2zM30 11h2v1h-2zM33 11h1v1h-1zM43 11h3v1h-3zM0 12h2v1h-2zM12 12h1v1h-1zM15 12h2v1h-2zM29 12h2v1h-2zM33 12h1v1h-1zM44 12h2v1h-2zM0 13h1v1h-1zM12 13h2v1h-2zM16 13h1v1h-1zM29 13h1v1h-1zM32 13h2v1h-2zM45 13h1v1h-1z"/><path class="lit" d="M19 0h8v1h-8zM18 1h10v1h-10zM17 2h1v1h-1zM19 2h8v1h-8zM28 2h1v1h-1zM17 3h2v1h-2zM20 3h6v1h-6zM27 3h2v1h-2zM17 4h2v1h-2zM21 4h4v1h-4zM27 4h2v1h-2zM20 5h6v1h-6zM20 6h6v1h-6zM21 7h4v1h-4zM21 8h4v1h-4zM21 9h4v1h-4zM20 10h6v1h-6zM21 11h4v1h-4z"/></svg><span class="keyed" data-step="2">Red Bull Racing</span></p>
+        <p class="driver"><span class="keyed" data-step="3">Max Verstappen</span></p>
+        <ol class="laps staged" data-step="4">
+          <li><b>Barcelona · 2016</b><span>His first win, at eighteen, in his first race for Red Bull.</span></li>
+          <li><b>Spielberg · Red Bull Ring</b><span>The team’s home race, which he won in 2018 and 2019.</span></li>
+          <li><b>Zandvoort · 2021–2023</b><span>His home race. It came back in 2021 and he won it three years running.</span></li>
+          <li><b>Suzuka · 2022</b><span>Where he sealed his second title.</span></li>
+          <li><b>Yas Marina · 2021</b><span>His first title, won on the last lap of the season.</span><b>Yas Marina · 2026</b><span>His best comeback, and a farewell to GP.</span></li>
+        </ol>
+      </div>
+      <figure>
+        <div class="picture staged" id="circuit" data-step="4" data-hold="420">
+          <svg viewBox="0 0 80 45" role="img" aria-label="Barcelona circuit" data-lap="42,33:5545455455455454554545557666556566767700001010101101012233445455455443212121211110177770070700001112121212121212121077656557670111111223323323344545545545455"><path class="road" d="M19 3h5v1h-5zM18 4h1v1h-1zM24 4h2v1h-2zM17 5h1v1h-1zM26 5h2v1h-2zM17 6h1v1h-1zM28 6h2v1h-2zM16 7h1v1h-1zM30 7h1v1h-1zM16 8h1v1h-1zM31 8h2v1h-2zM16 9h1v1h-1zM22 9h3v1h-3zM33 9h2v1h-2zM17 10h1v1h-1zM21 10h1v1h-1zM25 10h1v1h-1zM35 10h1v1h-1zM17 11h1v1h-1zM21 11h1v1h-1zM26 11h2v1h-2zM35 11h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM28 12h1v1h-1zM35 12h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM29 13h2v1h-2zM34 13h1v1h-1zM19 14h1v1h-1zM23 14h1v1h-1zM31 14h3v1h-3zM19 15h1v1h-1zM23 15h1v1h-1zM19 16h1v1h-1zM24 16h1v1h-1zM39 16h5v1h-5zM18 17h1v1h-1zM24 17h1v1h-1zM37 17h2v1h-2zM44 17h1v1h-1zM19 18h1v1h-1zM25 18h1v1h-1zM34 18h3v1h-3zM45 18h1v1h-1zM20 19h1v1h-1zM26 19h1v1h-1zM33 19h1v1h-1zM46 19h1v1h-1zM21 20h2v1h-2zM27 20h1v1h-1zM32 20h1v1h-1zM46 20h1v1h-1zM23 21h2v1h-2zM28 21h2v1h-2zM31 21h1v1h-1zM47 21h1v1h-1zM25 22h1v1h-1zM30 22h1v1h-1zM47 22h1v1h-1zM26 23h2v1h-2zM48 23h1v1h-1zM28 24h2v1h-2zM48 24h1v1h-1zM30 25h1v1h-1zM49 25h1v1h-1zM56 25h2v1h-2zM31 26h2v1h-2zM49 26h1v1h-1zM55 26h1v1h-1zM58 26h1v1h-1zM33 27h1v1h-1zM50 27h1v1h-1zM55 27h1v1h-1zM59 27h1v1h-1zM34 28h2v1h-2zM50 28h1v1h-1zM54 28h1v1h-1zM60 28h1v1h-1zM36 29h1v1h-1zM51 29h1v1h-1zM55 29h1v1h-1zM61 29h1v1h-1zM37 30h2v1h-2zM51 30h1v1h-1zM56 30h1v1h-1zM62 30h1v1h-1zM39 31h2v1h-2zM52 31h1v1h-1zM56 31h1v1h-1zM63 31h1v1h-1zM41 32h1v1h-1zM52 32h1v1h-1zM57 32h1v1h-1zM63 32h1v1h-1zM42 33h2v1h-2zM53 33h1v1h-1zM57 33h1v1h-1zM63 33h1v1h-1zM44 34h1v1h-1zM53 34h1v1h-1zM56 34h1v1h-1zM62 34h1v1h-1zM45 35h2v1h-2zM54 35h2v1h-2zM61 35h1v1h-1zM47 36h2v1h-2zM61 36h1v1h-1zM49 37h1v1h-1zM60 37h1v1h-1zM50 38h2v1h-2zM59 38h1v1h-1zM52 39h1v1h-1zM59 39h1v1h-1zM53 40h2v1h-2zM58 40h1v1h-1zM55 41h3v1h-3z"/><rect class="line" x="42" y="33" width="1" height="1"/></svg>
+          <svg viewBox="0 0 80 45" role="img" aria-label="Spielberg circuit" data-lap="50,37:43444344434434455556555656556565656565656555655555567000000000001000010000100000000000001133233443444454444444433222112121110077770700700000000000000000000001112212213334343444344434443" hidden><path class="road" d="M11 3h12v1h-12zM10 4h1v1h-1zM23 4h5v1h-5zM10 5h1v1h-1zM28 5h5v1h-5zM11 6h1v1h-1zM33 6h14v1h-14zM12 7h1v1h-1zM47 7h1v1h-1zM13 8h1v1h-1zM48 8h1v1h-1zM14 9h1v1h-1zM47 9h1v1h-1zM15 10h1v1h-1zM46 10h1v1h-1zM16 11h1v1h-1zM46 11h1v1h-1zM16 12h1v1h-1zM45 12h1v1h-1zM17 13h1v1h-1zM28 13h9v1h-9zM42 13h3v1h-3zM18 14h1v1h-1zM27 14h1v1h-1zM37 14h5v1h-5zM19 15h1v1h-1zM26 15h1v1h-1zM19 16h1v1h-1zM26 16h1v1h-1zM20 17h1v1h-1zM26 17h1v1h-1zM20 18h1v1h-1zM26 18h1v1h-1zM21 19h1v1h-1zM27 19h1v1h-1zM21 20h1v1h-1zM28 20h1v1h-1zM43 20h23v1h-23zM22 21h1v1h-1zM28 21h1v1h-1zM40 21h3v1h-3zM66 21h1v1h-1zM22 22h1v1h-1zM29 22h1v1h-1zM38 22h2v1h-2zM67 22h1v1h-1zM23 23h1v1h-1zM29 23h1v1h-1zM37 23h1v1h-1zM68 23h1v1h-1zM23 24h1v1h-1zM30 24h1v1h-1zM36 24h1v1h-1zM68 24h1v1h-1zM24 25h1v1h-1zM31 25h1v1h-1zM35 25h1v1h-1zM68 25h1v1h-1zM24 26h1v1h-1zM32 26h3v1h-3zM69 26h1v1h-1zM25 27h1v1h-1zM69 27h1v1h-1zM25 28h1v1h-1zM69 28h1v1h-1zM26 29h1v1h-1zM70 29h1v1h-1zM27 30h1v1h-1zM69 30h1v1h-1zM27 31h1v1h-1zM68 31h1v1h-1zM28 32h1v1h-1zM66 32h2v1h-2zM28 33h1v1h-1zM64 33h2v1h-2zM29 34h1v1h-1zM60 34h4v1h-4zM30 35h1v1h-1zM56 35h4v1h-4zM31 36h1v1h-1zM52 36h4v1h-4zM31 37h1v1h-1zM49 37h3v1h-3zM32 38h1v1h-1zM45 38h4v1h-4zM33 39h1v1h-1zM41 39h4v1h-4zM34 40h1v1h-1zM38 40h3v1h-3zM35 41h3v1h-3z"/><rect class="line" x="50" y="37" width="1" height="1"/></svg>
+          <svg viewBox="0 0 80 45" role="img" aria-label="Zandvoort circuit" data-lap="23,20:6767667676766767701223232232222334332107007000000100000070770000000000011122323323232334444554567700700776545444444443444344344343455332122221222223344444545556667667676676767" hidden><path class="road" d="M31 3h2v1h-2zM30 4h1v1h-1zM33 4h1v1h-1zM29 5h1v1h-1zM33 5h1v1h-1zM29 6h1v1h-1zM33 6h1v1h-1zM28 7h1v1h-1zM32 7h1v1h-1zM28 8h1v1h-1zM32 8h1v1h-1zM28 9h1v1h-1zM31 9h1v1h-1zM27 10h1v1h-1zM31 10h1v1h-1zM27 11h1v1h-1zM31 11h1v1h-1zM26 12h1v1h-1zM30 12h1v1h-1zM26 13h1v1h-1zM30 13h1v1h-1zM25 14h1v1h-1zM30 14h1v1h-1zM25 15h1v1h-1zM30 15h1v1h-1zM25 16h1v1h-1zM30 16h1v1h-1zM24 17h1v1h-1zM29 17h1v1h-1zM24 18h1v1h-1zM27 18h2v1h-2zM48 18h12v1h-12zM23 19h1v1h-1zM26 19h1v1h-1zM47 19h1v1h-1zM60 19h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM31 20h7v1h-7zM45 20h2v1h-2zM61 20h1v1h-1zM23 21h1v1h-1zM25 21h1v1h-1zM28 21h3v1h-3zM38 21h7v1h-7zM62 21h1v1h-1zM22 22h1v1h-1zM26 22h2v1h-2zM45 22h9v1h-9zM62 22h1v1h-1zM22 23h1v1h-1zM41 23h4v1h-4zM54 23h2v1h-2zM62 23h1v1h-1zM21 24h1v1h-1zM38 24h3v1h-3zM56 24h1v1h-1zM61 24h1v1h-1zM21 25h1v1h-1zM29 25h1v1h-1zM35 25h3v1h-3zM56 25h1v1h-1zM61 25h1v1h-1zM20 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM33 26h2v1h-2zM55 26h1v1h-1zM60 26h1v1h-1zM20 27h1v1h-1zM27 27h1v1h-1zM31 27h2v1h-2zM52 27h3v1h-3zM59 27h1v1h-1zM20 28h1v1h-1zM27 28h1v1h-1zM49 28h3v1h-3zM59 28h1v1h-1zM19 29h1v1h-1zM28 29h1v1h-1zM48 29h1v1h-1zM58 29h1v1h-1zM19 30h1v1h-1zM28 30h1v1h-1zM47 30h1v1h-1zM58 30h1v1h-1zM18 31h1v1h-1zM28 31h1v1h-1zM47 31h1v1h-1zM57 31h1v1h-1zM18 32h1v1h-1zM28 32h1v1h-1zM48 32h2v1h-2zM57 32h1v1h-1zM18 33h1v1h-1zM28 33h1v1h-1zM50 33h1v1h-1zM56 33h1v1h-1zM17 34h1v1h-1zM29 34h1v1h-1zM51 34h5v1h-5zM17 35h1v1h-1zM29 35h1v1h-1zM17 36h1v1h-1zM29 36h1v1h-1zM17 37h1v1h-1zM29 37h1v1h-1zM18 38h1v1h-1zM29 38h1v1h-1zM19 39h1v1h-1zM29 39h1v1h-1zM20 40h2v1h-2zM28 40h1v1h-1zM22 41h6v1h-6z"/><rect class="line" x="23" y="20" width="1" height="1"/></svg>
+          <svg viewBox="0 0 80 45" role="img" aria-label="Suzuka circuit" data-lap="65,23:121111121111222233455565554455656544455566766655445443433333334444456656666656676753332333444444544555556565654443321111111010100100101001000101000070770777770107700101011111211" hidden><path class="road" d="M6 3h4v1h-4zM5 4h1v1h-1zM10 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM11 6h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM6 8h1v1h-1zM12 8h1v1h-1zM32 8h1v1h-1zM7 9h1v1h-1zM12 9h1v1h-1zM31 9h1v1h-1zM33 9h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM29 11h1v1h-1zM32 11h1v1h-1zM10 12h1v1h-1zM15 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM51 12h3v1h-3zM11 13h2v1h-2zM16 13h1v1h-1zM28 13h1v1h-1zM31 13h1v1h-1zM46 13h2v1h-2zM50 13h1v1h-1zM54 13h2v1h-2zM13 14h2v1h-2zM17 14h3v1h-3zM27 14h1v1h-1zM31 14h1v1h-1zM45 14h1v1h-1zM48 14h2v1h-2zM56 14h2v1h-2zM15 15h3v1h-3zM20 15h7v1h-7zM32 15h1v1h-1zM44 15h1v1h-1zM58 15h1v1h-1zM18 16h3v1h-3zM32 16h1v1h-1zM43 16h1v1h-1zM48 16h3v1h-3zM59 16h1v1h-1zM21 17h2v1h-2zM32 17h1v1h-1zM42 17h1v1h-1zM46 17h2v1h-2zM51 17h3v1h-3zM60 17h1v1h-1zM23 18h3v1h-3zM32 18h1v1h-1zM40 18h2v1h-2zM45 18h1v1h-1zM54 18h1v1h-1zM61 18h1v1h-1zM26 19h4v1h-4zM32 19h1v1h-1zM39 19h1v1h-1zM44 19h1v1h-1zM55 19h1v1h-1zM62 19h1v1h-1zM30 20h3v1h-3zM37 20h2v1h-2zM43 20h1v1h-1zM55 20h1v1h-1zM62 20h1v1h-1zM32 21h5v1h-5zM42 21h1v1h-1zM55 21h1v1h-1zM63 21h1v1h-1zM33 22h1v1h-1zM41 22h1v1h-1zM55 22h1v1h-1zM64 22h1v1h-1zM33 23h1v1h-1zM40 23h1v1h-1zM54 23h1v1h-1zM65 23h1v1h-1zM34 24h6v1h-6zM54 24h1v1h-1zM66 24h1v1h-1zM54 25h1v1h-1zM66 25h1v1h-1zM55 26h1v1h-1zM67 26h1v1h-1zM56 27h1v1h-1zM68 27h1v1h-1zM57 28h4v1h-4zM69 28h1v1h-1zM61 29h1v1h-1zM70 29h1v1h-1zM61 30h1v1h-1zM71 30h1v1h-1zM62 31h1v1h-1zM71 31h1v1h-1zM62 32h1v1h-1zM72 32h1v1h-1zM63 33h1v1h-1zM73 33h1v1h-1zM64 34h3v1h-3zM74 34h1v1h-1zM67 35h1v1h-1zM75 35h1v1h-1zM68 36h1v1h-1zM75 36h1v1h-1zM69 37h1v1h-1zM75 37h1v1h-1zM69 38h1v1h-1zM75 38h1v1h-1zM70 39h1v1h-1zM75 39h1v1h-1zM71 40h1v1h-1zM74 40h1v1h-1zM72 41h2v1h-2z"/><rect class="line" x="65" y="23" width="1" height="1"/></svg>
+          <svg viewBox="0 0 80 45" role="img" aria-label="Yas Marina circuit" data-lap="35,22:2212222221107000070776767770000100000000000700000775544454454454454454454454454454454454445445445432343443433333333323332332323232232211007776666666676767707001122100077566666656767707070112222221222" hidden><path class="road" d="M29 5h2v1h-2zM28 6h1v1h-1zM31 6h3v1h-3zM28 7h1v1h-1zM34 7h3v1h-3zM26 8h2v1h-2zM37 8h4v1h-4zM23 9h3v1h-3zM31 9h2v1h-2zM41 9h3v1h-3zM21 10h2v1h-2zM29 10h2v1h-2zM33 10h1v1h-1zM44 10h3v1h-3zM20 11h1v1h-1zM27 11h2v1h-2zM34 11h1v1h-1zM47 11h3v1h-3zM19 12h1v1h-1zM26 12h1v1h-1zM34 12h1v1h-1zM50 12h3v1h-3zM18 13h1v1h-1zM25 13h1v1h-1zM34 13h1v1h-1zM53 13h3v1h-3zM17 14h1v1h-1zM25 14h1v1h-1zM34 14h1v1h-1zM56 14h3v1h-3zM16 15h1v1h-1zM24 15h1v1h-1zM34 15h1v1h-1zM59 15h3v1h-3zM15 16h1v1h-1zM24 16h1v1h-1zM34 16h1v1h-1zM62 16h3v1h-3zM14 17h1v1h-1zM25 17h1v1h-1zM34 17h1v1h-1zM65 17h3v1h-3zM13 18h1v1h-1zM25 18h1v1h-1zM35 18h1v1h-1zM68 18h3v1h-3zM12 19h1v1h-1zM25 19h1v1h-1zM35 19h1v1h-1zM71 19h4v1h-4zM12 20h1v1h-1zM25 20h1v1h-1zM35 20h1v1h-1zM75 20h1v1h-1zM11 21h1v1h-1zM16 21h3v1h-3zM25 21h1v1h-1zM35 21h1v1h-1zM76 21h1v1h-1zM10 22h1v1h-1zM14 22h2v1h-2zM19 22h1v1h-1zM25 22h1v1h-1zM35 22h1v1h-1zM75 22h1v1h-1zM9 23h1v1h-1zM13 23h1v1h-1zM20 23h1v1h-1zM25 23h1v1h-1zM35 23h1v1h-1zM52 23h5v1h-5zM69 23h6v1h-6zM9 24h1v1h-1zM12 24h1v1h-1zM20 24h1v1h-1zM26 24h1v1h-1zM35 24h1v1h-1zM51 24h1v1h-1zM57 24h12v1h-12zM8 25h1v1h-1zM12 25h1v1h-1zM20 25h1v1h-1zM25 25h1v1h-1zM36 25h1v1h-1zM50 25h1v1h-1zM7 26h1v1h-1zM11 26h1v1h-1zM21 26h4v1h-4zM36 26h1v1h-1zM49 26h1v1h-1zM7 27h1v1h-1zM11 27h1v1h-1zM36 27h1v1h-1zM49 27h1v1h-1zM6 28h1v1h-1zM10 28h1v1h-1zM36 28h1v1h-1zM48 28h1v1h-1zM6 29h1v1h-1zM10 29h1v1h-1zM36 29h1v1h-1zM48 29h1v1h-1zM5 30h1v1h-1zM10 30h1v1h-1zM36 30h1v1h-1zM47 30h1v1h-1zM5 31h1v1h-1zM10 31h1v1h-1zM36 31h1v1h-1zM45 31h2v1h-2zM4 32h1v1h-1zM10 32h1v1h-1zM37 32h1v1h-1zM40 32h5v1h-5zM4 33h1v1h-1zM10 33h1v1h-1zM38 33h2v1h-2zM4 34h1v1h-1zM10 34h1v1h-1zM3 35h1v1h-1zM10 35h1v1h-1zM3 36h1v1h-1zM10 36h1v1h-1zM3 37h1v1h-1zM9 37h1v1h-1zM4 38h1v1h-1zM8 38h1v1h-1zM5 39h3v1h-3z"/><rect class="line" x="35" y="22" width="1" height="1"/></svg>
+        </div>
+        <figcaption class="staged" data-step="5" hidden>
+          <span>Circuit</span>
+          <div role="group" aria-label="Circuit" class="switches">
+            <button aria-pressed="true" aria-label="Barcelona" title="Barcelona">ESP</button>
+            <button aria-pressed="false" aria-label="Spielberg" title="Spielberg">AUT</button>
+            <button aria-pressed="false" aria-label="Zandvoort" title="Zandvoort">NED</button>
+            <button aria-pressed="false" aria-label="Suzuka" title="Suzuka">JPN</button>
+            <button aria-pressed="false" aria-label="Yas Marina" title="Yas Marina">ABU</button>
+          </div>
+        </figcaption>
+      </figure>
+    </article>
+    </div>
+    <div class="hobby-panel" id="league-panel">
+    <article id="league">
+      <div class="paper">
+        <p class="venue staged" data-step="5">Faker · T1</p>
+        <ul class="facts">
+          <li><span class="keyed" data-step="6"><b>Peak</b><span>Diamond</span></span></li>
+          <li><span class="keyed" data-step="7"><b>Lane</b><span>Top</span></span></li>
+          <li><span class="keyed" data-step="8"><b>Favorite Team</b><span>T1</span></span><svg class="mark staged" data-step="9" viewBox="0 0 17 11" aria-hidden="true"><path class="main" d="M0 0h11v1h-11zM12 0h5v1h-5zM1 1h10v1h-10zM12 1h5v1h-5zM4 2h4v1h-4zM13 2h4v1h-4zM4 3h4v1h-4zM13 3h4v1h-4zM4 4h4v1h-4zM13 4h4v1h-4zM4 5h4v1h-4zM13 5h4v1h-4zM4 6h3v1h-3zM13 6h3v1h-3zM4 7h3v1h-3zM13 7h3v1h-3zM4 8h2v1h-2zM13 8h2v1h-2zM4 9h2v1h-2zM13 9h2v1h-2zM4 10h1v1h-1zM13 10h1v1h-1z"/></svg></li>
+        </ul>
+      </div>
+      <figure>
+        <ul class="arsenal">
+          <li class="staged" data-step="1" data-hold="80"><button type="button" aria-expanded="false" aria-controls="camille-art"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 0h4v1h-4zM5 1h6v1h-6zM5 2h6v1h-6zM5 3h2v1h-2zM9 3h2v1h-2zM4 4h3v1h-3zM9 4h3v1h-3zM4 5h2v1h-2zM10 5h2v1h-2zM4 6h2v1h-2zM10 6h2v1h-2zM3 7h3v1h-3zM10 7h3v1h-3zM3 8h2v1h-2zM11 8h2v1h-2zM3 9h2v1h-2zM11 9h2v1h-2zM3 10h2v1h-2zM11 10h2v1h-2zM3 11h1v1h-1zM12 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1zM3 14h1v1h-1zM12 14h1v1h-1zM3 15h1v1h-1zM12 15h1v1h-1z"/></svg><b>Camille</b></button></li>
+          <li class="staged" data-step="2" data-hold="80"><button type="button" aria-expanded="false" aria-controls="fiora-art"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 0h1v1h-1zM14 1h2v1h-2zM13 2h2v1h-2zM12 3h2v1h-2zM11 4h2v1h-2zM10 5h2v1h-2zM9 6h2v1h-2zM1 7h1v1h-1zM8 7h2v1h-2zM1 8h2v1h-2zM7 8h2v1h-2zM2 9h2v1h-2zM6 9h2v1h-2zM3 10h4v1h-4zM3 11h4v1h-4zM2 12h2v1h-2zM5 12h3v1h-3zM1 13h2v1h-2zM6 13h2v1h-2zM0 14h2v1h-2zM0 15h1v1h-1z"/></svg><b>Fiora</b></button></li>
+          <li class="staged" data-step="3" data-hold="80"><button type="button" aria-expanded="false" aria-controls="gwen-art"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 0h1v1h-1zM13 0h1v1h-1zM2 1h2v1h-2zM12 1h2v1h-2zM2 2h3v1h-3zM11 2h3v1h-3zM3 3h3v1h-3zM10 3h3v1h-3zM4 4h3v1h-3zM9 4h3v1h-3zM5 5h6v1h-6zM6 6h4v1h-4zM6 7h4v1h-4zM5 8h6v1h-6zM4 9h3v1h-3zM9 9h3v1h-3zM2 10h4v1h-4zM10 10h4v1h-4zM1 11h2v1h-2zM5 11h2v1h-2zM9 11h2v1h-2zM13 11h2v1h-2zM1 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM14 12h1v1h-1zM1 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1zM1 14h2v1h-2zM5 14h2v1h-2zM9 14h2v1h-2zM13 14h2v1h-2zM2 15h4v1h-4zM10 15h4v1h-4z"/></svg><b>Gwen</b></button></li>
+          <li class="staged" data-step="4" data-hold="80"><button type="button" aria-expanded="false" aria-controls="aatrox-art"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 0h2v1h-2zM7 1h2v1h-2zM7 2h2v1h-2zM1 3h14v1h-14zM2 4h12v1h-12zM5 5h6v1h-6zM5 6h2v1h-2zM9 6h2v1h-2zM5 7h2v1h-2zM9 7h2v1h-2zM5 8h6v1h-6zM4 9h7v1h-7zM5 10h6v1h-6zM5 11h7v1h-7zM5 12h6v1h-6zM5 13h6v1h-6zM6 14h4v1h-4zM7 15h2v1h-2z"/></svg><b>Aatrox</b></button></li>
+        </ul>
+        <div class="stage" hidden>
+          <svg id="camille-art" viewBox="0 0 24 30" role="img" aria-label="Camille, drawn in pixels" hidden><g transform="translate(0 0)"><path fill="#eef2f5" d="M11 0h3v1h-3zM9 1h6v1h-6zM8 2h8v1h-8zM8 3h2v1h-2zM14 3h2v1h-2zM8 4h1v1h-1z"/><path fill="#b9c6d0" d="M15 1h1v1h-1zM16 2h1v1h-1zM16 3h2v1h-2zM16 4h2v1h-2zM17 5h2v1h-2zM18 6h1v1h-1z"/><path fill="#e8c7ae" d="M10 3h4v1h-4zM9 4h1v1h-1zM11 4h2v1h-2zM14 4h1v1h-1zM9 5h6v1h-6zM10 6h4v1h-4zM11 7h2v1h-2zM6 14h2v1h-2zM16 14h2v1h-2z"/><path fill="#3b4859" d="M10 4h1v1h-1zM13 4h1v1h-1zM8 8h1v1h-1zM15 8h1v1h-1zM7 9h2v1h-2zM15 9h2v1h-2zM6 10h4v1h-4zM14 10h4v1h-4zM6 11h2v1h-2zM9 11h2v1h-2zM13 11h2v1h-2zM16 11h2v1h-2zM6 12h2v1h-2zM9 12h6v1h-6zM16 12h2v1h-2zM6 13h2v1h-2zM10 13h4v1h-4zM16 13h2v1h-2zM10 14h4v1h-4zM10 15h1v1h-1zM13 15h1v1h-1zM9 16h6v1h-6zM9 17h3v1h-3zM13 17h3v1h-3zM9 18h2v1h-2zM14 18h2v1h-2z"/><path fill="#7f93a3" d="M9 8h6v1h-6zM9 9h2v1h-2zM13 9h2v1h-2zM10 10h1v1h-1zM13 10h1v1h-1zM11 11h2v1h-2zM9 19h2v1h-2zM14 19h2v1h-2zM9 20h2v1h-2zM14 20h2v1h-2zM10 21h1v1h-1zM14 21h1v1h-1z"/><path fill="#59d2ff" d="M11 9h2v1h-2zM11 10h2v1h-2zM11 15h2v1h-2zM10 23h1v1h-1zM14 23h1v1h-1z"/><path fill="#d5e6ef" d="M9 21h1v1h-1zM15 21h1v1h-1zM9 22h2v1h-2zM14 22h2v1h-2zM9 23h1v1h-1zM15 23h1v1h-1zM9 24h2v1h-2zM14 24h2v1h-2zM9 25h2v1h-2zM14 25h2v1h-2zM10 26h1v1h-1zM14 26h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM10 28h1v1h-1zM14 28h1v1h-1zM10 29h1v1h-1zM14 29h1v1h-1z"/></g></svg>
+          <svg id="fiora-art" viewBox="0 0 24 30" role="img" aria-label="Fiora, drawn in pixels" hidden><g transform="translate(0 5)"><path fill="#40324f" d="M9 0h4v1h-4zM8 1h6v1h-6zM8 2h2v1h-2zM14 2h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1z"/><path fill="#e8457f" d="M13 0h2v1h-2zM14 1h2v1h-2zM15 2h1v1h-1z"/><path fill="#ecc9b2" d="M10 2h4v1h-4zM9 3h1v1h-1zM11 3h2v1h-2zM14 3h1v1h-1zM9 4h6v1h-6zM10 5h4v1h-4zM11 6h2v1h-2zM17 9h1v1h-1zM5 12h2v1h-2z"/><path fill="#33487c" d="M9 7h6v1h-6zM9 8h8v1h-8zM9 9h2v1h-2zM13 9h2v1h-2zM5 10h2v1h-2zM9 10h6v1h-6zM5 11h2v1h-2zM9 11h6v1h-6zM10 12h4v1h-4zM9 14h6v1h-6zM9 15h3v1h-3zM13 15h3v1h-3zM8 16h3v1h-3zM14 16h3v1h-3zM8 17h2v1h-2zM15 17h2v1h-2zM8 18h2v1h-2zM15 18h2v1h-2zM8 19h2v1h-2zM15 19h2v1h-2z"/><path fill="#263660" d="M9 12h1v1h-1zM14 12h1v1h-1z"/><path fill="#c9d2db" d="M6 7h3v1h-3zM15 7h1v1h-1zM5 8h4v1h-4zM5 9h3v1h-3z"/><path fill="#eef4f8" d="M22 3h1v1h-1zM21 4h1v1h-1zM20 5h1v1h-1zM19 6h1v1h-1zM18 7h1v1h-1zM17 8h1v1h-1z"/><path fill="#d8b35a" d="M11 9h2v1h-2zM16 9h1v1h-1zM18 9h1v1h-1zM17 10h1v1h-1zM9 13h6v1h-6z"/><path fill="#2b3350" d="M8 20h2v1h-2zM15 20h2v1h-2zM8 21h2v1h-2zM15 21h2v1h-2zM8 22h2v1h-2zM15 22h2v1h-2zM8 23h2v1h-2zM15 23h2v1h-2zM7 24h3v1h-3zM15 24h3v1h-3z"/></g></svg>
+          <svg id="gwen-art" viewBox="0 0 24 30" role="img" aria-label="Gwen, drawn in pixels" hidden><g transform="translate(0 6)"><path fill="#86d6ef" d="M11 1h2v1h-2zM7 2h1v1h-1zM10 2h4v1h-4zM16 2h1v1h-1zM6 3h12v1h-12zM5 4h4v1h-4zM15 4h4v1h-4zM4 5h3v1h-3zM8 5h1v1h-1zM15 5h1v1h-1zM17 5h3v1h-3zM4 6h2v1h-2zM18 6h2v1h-2zM4 7h2v1h-2zM18 7h2v1h-2zM4 8h2v1h-2zM18 8h2v1h-2zM5 9h2v1h-2zM17 9h2v1h-2zM5 10h2v1h-2zM17 10h2v1h-2zM6 11h1v1h-1zM17 11h1v1h-1z"/><path fill="#4c9fc6" d="M6 2h1v1h-1zM17 2h1v1h-1zM5 3h1v1h-1zM18 3h1v1h-1zM4 4h1v1h-1zM19 4h1v1h-1zM3 5h1v1h-1zM20 5h1v1h-1zM3 6h1v1h-1zM20 6h1v1h-1zM3 7h1v1h-1zM20 7h1v1h-1zM3 8h1v1h-1zM20 8h1v1h-1zM4 9h1v1h-1zM19 9h1v1h-1zM4 10h1v1h-1zM19 10h1v1h-1zM5 11h1v1h-1zM18 11h1v1h-1zM6 12h1v1h-1zM17 12h1v1h-1z"/><path fill="#f3ded0" d="M9 4h6v1h-6zM9 5h6v1h-6zM9 6h1v1h-1zM11 6h2v1h-2zM14 6h1v1h-1zM10 7h4v1h-4zM11 8h2v1h-2zM7 11h1v1h-1zM16 11h1v1h-1zM9 18h2v1h-2zM13 18h2v1h-2z"/><path fill="#363c66" d="M8 9h2v1h-2zM14 9h2v1h-2zM8 10h3v1h-3zM13 10h3v1h-3zM8 11h3v1h-3zM13 11h3v1h-3zM8 12h8v1h-8zM8 13h8v1h-8zM7 14h10v1h-10zM6 15h12v1h-12zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM9 20h2v1h-2zM13 20h2v1h-2zM9 22h2v1h-2zM13 22h2v1h-2zM8 23h3v1h-3zM13 23h3v1h-3z"/><path fill="#4b5286" d="M7 13h1v1h-1zM16 13h1v1h-1zM6 14h1v1h-1zM17 14h1v1h-1zM5 15h1v1h-1zM18 15h1v1h-1z"/><path fill="#f0f4f8" d="M10 9h4v1h-4zM11 10h2v1h-2zM5 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM6 17h12v1h-12zM9 19h2v1h-2zM13 19h2v1h-2zM9 21h2v1h-2zM13 21h2v1h-2z"/><path fill="#3f7fd9" d="M7 0h2v1h-2zM15 0h2v1h-2zM7 1h3v1h-3zM14 1h3v1h-3zM8 2h2v1h-2zM14 2h2v1h-2zM10 6h1v1h-1zM13 6h1v1h-1zM11 11h2v1h-2z"/><path fill="#d3dce4" d="M22 13h1v1h-1zM21 14h1v1h-1zM20 15h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM20 19h2v1h-2zM20 20h2v1h-2zM20 21h1v1h-1z"/><path fill="#d9b65c" d="M20 11h2v1h-2zM19 12h1v1h-1zM22 12h1v1h-1zM20 13h2v1h-2zM20 14h1v1h-1zM22 14h1v1h-1zM21 15h2v1h-2z"/></g></svg>
+          <svg id="aatrox-art" viewBox="0 0 24 30" role="img" aria-label="Aatrox, drawn in pixels" hidden><g transform="translate(0 7)"><path fill="#d6c8b4" d="M9 0h1v1h-1zM16 0h1v1h-1zM9 1h2v1h-2zM15 1h2v1h-2zM10 2h1v1h-1zM15 2h1v1h-1z"/><path fill="#3a252c" d="M11 2h4v1h-4zM10 3h1v1h-1zM15 3h1v1h-1zM10 4h1v1h-1zM15 4h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM11 6h1v1h-1zM14 6h1v1h-1zM9 12h1v1h-1zM16 12h1v1h-1zM9 13h8v1h-8zM8 20h3v1h-3zM16 20h3v1h-3zM8 21h3v1h-3zM16 21h3v1h-3zM7 22h4v1h-4zM16 22h4v1h-4z"/><path fill="#7d1622" d="M11 3h4v1h-4zM11 5h1v1h-1zM14 5h1v1h-1zM12 6h2v1h-2zM8 7h10v1h-10zM7 8h4v1h-4zM15 8h4v1h-4zM6 9h5v1h-5zM15 9h5v1h-5zM6 10h2v1h-2zM9 10h3v1h-3zM14 10h3v1h-3zM18 10h2v1h-2zM5 11h2v1h-2zM9 11h8v1h-8zM5 12h2v1h-2zM10 12h6v1h-6zM9 14h8v1h-8zM9 15h4v1h-4zM14 15h4v1h-4zM8 16h4v1h-4zM15 16h4v1h-4zM8 17h3v1h-3zM16 17h3v1h-3zM8 18h3v1h-3zM16 18h3v1h-3zM8 19h3v1h-3zM16 19h3v1h-3z"/><path fill="#d92c38" d="M12 4h2v1h-2zM12 5h2v1h-2zM11 8h1v1h-1zM14 8h1v1h-1zM11 9h1v1h-1zM14 9h1v1h-1zM12 10h2v1h-2zM20 10h2v1h-2zM5 13h2v1h-2z"/><path fill="#ffa03c" d="M11 4h1v1h-1zM14 4h1v1h-1zM12 8h2v1h-2zM12 9h2v1h-2z"/><path fill="#5e121c" d="M3 6h2v1h-2zM2 7h4v1h-4zM1 8h6v1h-6zM1 9h2v1h-2zM4 9h2v1h-2zM1 10h1v1h-1zM5 10h1v1h-1z"/><path fill="#ff6a52" d="M19 11h5v1h-5zM20 12h2v1h-2zM20 13h2v1h-2zM20 14h2v1h-2zM20 15h2v1h-2zM20 16h2v1h-2zM20 17h2v1h-2zM20 18h2v1h-2zM20 19h2v1h-2zM20 20h2v1h-2zM20 21h2v1h-2zM21 22h1v1h-1z"/><path fill="#5a4046" d="M20 7h2v1h-2zM20 8h2v1h-2zM20 9h2v1h-2z"/></g></svg>
+        </div>
+      </figure>
+    </article>
+    </div>
+    <div class="hobby-panel" id="chess-panel">
+    <article id="chess" hidden>
+      <div class="paper">
+        <p id="chess-status" role="status">Your move</p>
+        <div class="chess-tools">
+          <button id="chess-new" type="button">New game</button>
+          <button id="chess-undo" type="button">Undo</button>
+          <button id="chess-swap" type="button">Swap sides</button>
+        </div>
+        <p id="chess-moves" aria-label="Moves so far"></p>
+      </div>
+      <figure>
+        <div id="board" class="staged" data-step="1" role="group" aria-label="Chess board"></div>
+      </figure>
+    </article>
+    </div>
+  </section>
+  <dialog id="campus-view" aria-labelledby="photo-title">
+    <div class="photo-top">
+      <h3 id="photo-title"></h3>
+      <form method="dialog"><button type="submit" aria-label="Close photo" autofocus>×</button></form>
+    </div>
+    <div class="vertical"><img alt="" id="large-photo"></div>
+    <div class="photo-tools">
+      <button type="button" data-dir="-1" aria-label="Previous photo">←</button>
+      <div role="group" aria-label="Photo version">
+        <button type="button" data-version="edit" aria-pressed="true">Edited</button>
+        <button type="button" data-version="original" aria-pressed="false">Original</button>
+      </div>
+      <button type="button" data-dir="1" aria-label="Next photo">→</button>
+    </div>
+  </dialog>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* The black hole that answers a question beyond scope. Markup and timing are in ask-void.js. */
+#ask-void{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;outline:0;color:#ff9484;font:20px/1.4 Departure,monospace;transition:opacity .5s steps(5)}
+#ask-void.gone{opacity:0}
+#ask-void canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.void-face{position:relative;display:grid;justify-items:center;gap:clamp(18px,3vw,34px);padding:0 20px}
+.void-hole{width:min(40vw,200px);aspect-ratio:1}
+.void-text{margin:0;min-height:1.4em;text-align:center;white-space:pre-wrap;font-size:clamp(15px,2.4vw,24px);text-shadow:0 0 12px #ff3013}
+.void-text i{display:inline-block;width:.55em;height:1em;margin:0 1px;vertical-align:text-bottom;background:currentColor;animation:void-blink 1s steps(1) infinite}
+.void-text span:last-child{visibility:hidden}
+@keyframes void-blink{50%{opacity:0}}
+.void-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Reduced motion: the hole and the sentence on black, nothing moving. */
+#ask-void.still{background:#050102f2;transition:none}
+#ask-void.still canvas{display:none}
+#ask-void.still .void-hole{scale:.7;border-radius:50%;background:#000;box-shadow:0 0 0 3px #ff3420,0 0 0 6px #9d130f,0 0 28px 8px #ff3013aa}
+#ask-void.still .void-text i{display:none}

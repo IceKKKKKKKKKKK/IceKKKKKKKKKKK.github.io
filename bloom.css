@@ -1,0 +1,59 @@
+/* The way out of the ember theme: crying eyes, anime eyes, the green palette back, a garden in the
+   cracks and falling petals. Markup, timing and drawing are in bloom.js. data-gaze="bloom" has none
+   of the ember rules of style.css, so the palette returns through the transitions already there. */
+
+/* The anime eyes, drawn into the strip's pair and into the name by bloom.js. */
+.moe{opacity:0;pointer-events:none}
+.moe-G{fill:var(--green)}
+.moe-T{fill:var(--paper)}
+.moe-m{fill:#3fbf6a}
+.moe-D{fill:#07110b}
+.moe-M{fill:#1f7a45}
+.moe-L{fill:#d6ffe0}
+.moe-W,.moe-w{fill:#fff}
+.moe-blush{fill:#ff8fb1}
+.moe-lid{transform-box:fill-box;transform-origin:center}
+[data-gaze=bloom] .moe{opacity:1}
+[data-gaze=bloom] .look,[data-gaze=bloom] #wordmark .eye>path{opacity:0}
+[data-gaze=bloom] :is(#wordmark,.watchers){overflow:visible}
+
+/* The cracks stay, cooled to dark rock, under the garden. */
+[data-gaze=bloom] #rift,html.bloom-out #rift{filter:grayscale(1) brightness(.5) sepia(.35) hue-rotate(75deg)}
+[data-gaze=bloom] #rift{opacity:1}
+#bloom-garden{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0;image-rendering:pixelated}
+[data-gaze=bloom] #bloom-garden{opacity:1}
+/* Petals fall over the page, under the strip at the top and the prompt at the bottom. */
+#bloom-petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:42;image-rendering:pixelated}
+#bloom-petals.leaving{opacity:0}
+body.open :is(#bloom-petals,#bloom-eyes){display:none}
+
+/* The button over the pair in the strip. */
+#bloom-eyes{position:fixed;z-index:47;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* Tears: a pixel drop, --u to a pixel. */
+#bloom-tears{position:fixed;inset:0;z-index:47;pointer-events:none;overflow:hidden}
+#bloom-tears i{
+  position:absolute;width:var(--u);height:var(--u);margin-left:calc(var(--u)*-1.5);
+  box-shadow:var(--u) 0 #c9efff,var(--u) var(--u) #c9efff,
+    0 calc(var(--u)*2) #fff,var(--u) calc(var(--u)*2) #8fd4ff,calc(var(--u)*2) calc(var(--u)*2) #8fd4ff,
+    0 calc(var(--u)*3) #8fd4ff,var(--u) calc(var(--u)*3) #8fd4ff,calc(var(--u)*2) calc(var(--u)*3) #5fb4ee,
+    var(--u) calc(var(--u)*4) #5fb4ee;
+}
+
+@media(prefers-reduced-motion:no-preference){
+  #rift{transition:opacity .65s ease-out,filter 1.3s}
+  #bloom-garden,#bloom-petals{transition:opacity .65s ease-out}
+  .moe{transition:opacity .2s}
+  html.weeping[data-gaze=ember] :is(.watchers,#wordmark .eye){animation:weep .44s steps(2,jump-none) infinite alternate}
+  [data-gaze=bloom] :is(.watchers,#wordmark .eye){animation:moe-open .75s both}
+  [data-gaze=bloom] .moe-lid{animation:moe-blink 4.8s 1.6s infinite}
+  [data-gaze=bloom] .moe-w{animation:moe-twinkle 1.7s steps(1) infinite}
+  html.wink[data-gaze=bloom] .moe-right .moe-lid{animation:moe-wink .5s}
+  html.bloom-closing[data-gaze=bloom] :is(.watchers,#wordmark .eye){animation:moe-close .32s forwards}
+}
+@keyframes weep{from{transform:none}to{transform:scale(1.04,.78)}}
+@keyframes moe-open{0%,34%{transform:scale(1.12,.08)}64%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes moe-close{from{transform:none}to{transform:scale(1.12,.06)}}
+@keyframes moe-blink{0%,93%,100%{transform:none}95%,97.5%{transform:scaleY(.12)}}
+@keyframes moe-wink{0%,100%{transform:none}25%,70%{transform:scaleY(.12)}}
+@keyframes moe-twinkle{0%,100%{opacity:1}55%{opacity:.25}}

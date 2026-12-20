@@ -1,0 +1,58 @@
+/* Personal life: the circuits, the weapons, and the chess board that life.js fills and plays on. Every
+   colour is mixed from the theme's, so the ember theme needs no rules of its own. */
+#life{margin:clamp(65px,6.8vw,96px) 0 28px}
+/* Formula 1: a circuit in pixels, the lap that goes with it, and the car (life.js). */
+#circuit svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+#circuit svg[hidden]{display:none}
+#circuit .road{fill:color-mix(in srgb,var(--green) 55%,var(--bg))}
+#circuit .line,#circuit .car{fill:var(--paper)}
+#circuit .tail{fill:var(--green)}
+.laps{list-style:none;margin:.2em 0 0;padding:0;order:2;color:var(--muted)}
+.laps li+li{margin-top:.7em}
+.laps b{display:block;font-weight:400;color:var(--paper)}
+.laps span+b{margin-top:.7em}
+/* League: one weapon for each champion, and behind it the champion, who stands on the stage below (life.js). */
+.arsenal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.arsenal button{display:grid;justify-items:center;align-content:start;gap:3px;width:100%;padding:12px 2px 9px;border:1px solid var(--rule);font-size:var(--small);line-height:1.3;text-align:center;outline-offset:-3px}
+.arsenal button:is(:hover,[aria-expanded=true]){border-color:var(--green)}
+.arsenal svg{width:62%;margin-bottom:6px;fill:var(--green);shape-rendering:crispEdges}
+.arsenal b{font-weight:400;color:var(--paper)}
+.stage{display:grid;place-items:end center;height:clamp(190px,21vw,250px);margin-top:6px;padding-bottom:14px;border:1px solid var(--rule);background:color-mix(in srgb,var(--green) 5%,var(--bg))}
+.stage[hidden],.stage svg[hidden]{display:none}
+.stage svg{height:88%;shape-rendering:crispEdges}
+/* A figure is drawn from the feet up, a few rows at a time. */
+@media(prefers-reduced-motion:no-preference){.stage svg{animation:stand .42s steps(10) both}}
+@keyframes stand{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+/* Chess. In one column the board comes before its status, buttons and record. */
+#chess-status{order:4}
+.chess-tools{order:5}
+#chess-moves{order:6}
+#board{--light:color-mix(in srgb,var(--green) 17%,var(--bg));--dark:color-mix(in srgb,var(--green) 6%,var(--bg));
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;border:1px solid var(--rule);user-select:none}
+/* Played from the black side the board is turned round, and each square turned back upright. */
+#board.flipped,#board.flipped button{transform:rotate(180deg)}
+#board button{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;outline-offset:-3px;isolation:isolate}
+#board .light{background-color:var(--light)}
+#board .dark{background-color:var(--dark)}
+#board svg{width:84%;shape-rendering:crispEdges;pointer-events:none}
+#board .white{fill:var(--paper)}
+#board .black{fill:color-mix(in srgb,var(--green) 56%,var(--bg))}
+#board .last{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--green) 42%,transparent)}
+#board .picked{box-shadow:inset 0 0 0 2px var(--green)}
+/* Where the picked man can go: a square dot on an empty square, a frame round one it would take. */
+#board .target{background-image:linear-gradient(var(--green),var(--green));background-size:22% 22%;background-position:center;background-repeat:no-repeat}
+#board .target:has(svg){background-image:none;box-shadow:inset 0 0 0 3px var(--green)}
+#board .checked{background-color:color-mix(in srgb,#ff4a3d 55%,var(--bg))}
+/* The names of the files and ranks, in the squares along the reader's own edges and behind the men. */
+#board button::before,#board button::after{position:absolute;z-index:-1;font-size:clamp(8px,.8vw,10px);line-height:1;color:var(--muted);opacity:.55;pointer-events:none}
+#board:not(.flipped) button[data-file=a]::before,#board.flipped button[data-file=h]::before{content:attr(data-rank);left:3px;top:3px}
+#board:not(.flipped) button[data-rank="1"]::after,#board.flipped button[data-rank="8"]::after{content:attr(data-file);right:3px;bottom:2px}
+@media(prefers-reduced-motion:no-preference){#board .last svg{animation:land .16s steps(2)}}
+@keyframes land{from{transform:translateY(-14%)}}
+#chess-status{color:var(--green);margin:.2em 0 .7em;min-height:1.5em}
+.chess-tools{display:flex;flex-wrap:wrap;gap:8px 12px}
+.chess-tools button{padding:0 .55em;border:1px solid color-mix(in srgb,var(--green) 52%,var(--bg));color:var(--green);line-height:1.42;white-space:nowrap}
+.chess-tools button:hover:enabled{border-color:var(--green)}
+.chess-tools button:disabled{opacity:.4;cursor:default}
+/* The record of the game, which keeps to a few lines and scrolls to its end. */
+#chess-moves{margin:1.1em 0 0;max-height:6.4em;overflow:auto;font-size:var(--small);color:var(--muted);overflow-wrap:anywhere}

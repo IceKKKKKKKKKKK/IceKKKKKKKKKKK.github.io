@@ -1,0 +1,69 @@
+/* Personal life as three logos, each of which opens what is behind it, one at a time, as a school's
+   emblem does (hobby.js). What is inside a panel is the work of life.js and life.css. The logos are
+   drawn in the colours of the theme, so ember and bloom recolour them. */
+.hobbies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-bottom:clamp(30px,3.4vw,44px)}
+.hobby{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:clamp(14px,2vw,26px)}
+.hobby h3{font-size:clamp(17px,1.75vw,22px);line-height:1.4;margin:0;text-wrap:balance}
+.crest{position:relative;display:grid;place-items:center;width:clamp(84px,9vw,112px);aspect-ratio:1;border:1px solid var(--rule)}
+.crest svg{width:66%;shape-rendering:crispEdges}
+.crest .main,.mark .main{fill:var(--green)}
+.crest .lit,.mark .lit{fill:var(--paper)}
+[data-hobby=f1] .crest svg{width:82%}
+[data-hobby=chess] .crest svg{width:50%}
+.crest::after{content:"+";position:absolute;right:6px;bottom:1px;color:var(--green);font-size:16px;line-height:1.2}
+.crest[aria-expanded=true]::after{content:"\2212"}
+.crest:is(:hover,[aria-expanded=true]){border-color:var(--green)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.crest:hover svg{animation:hop .36s steps(2)}}
+
+/* A panel. Shut where scripts run, since its logo then opens it; without scripts all three are simply there. */
+.hobby-panel{border-top:1px solid var(--rule);padding-top:clamp(22px,2.6vw,32px)}
+@media screen and (scripting:enabled){.hobby-panel:not(.open){display:none}}
+.hobby-panel article{margin-bottom:clamp(30px,3.4vw,44px)}
+.mark{display:block;flex:none;shape-rendering:crispEdges}
+
+/* Formula 1: the team with its mark, the driver, then the circuits. */
+#f1 .team{display:flex;align-items:center;gap:14px;font-size:var(--small);color:var(--green)}
+#f1 .team .mark{width:138px}
+#f1 .driver{order:1;font-size:clamp(26px,2.6vw,33px);line-height:1.2;color:var(--paper);margin:clamp(10px,1.2vw,16px) 0 .5em}
+[data-gaze=ember] #f1 .driver{color:#ff6051}
+#f1 .laps{order:4}
+
+/* League: a few lines about how he plays, typed one after another. */
+.facts{list-style:none;margin:.75em 0 0;padding:0;color:var(--paper)}
+.facts li{display:flex;align-items:center;gap:1ch;margin-top:.32em}
+.facts b{display:inline-block;width:16ch;font-weight:400;color:var(--green)}
+.facts b::after{content:":"}
+:lang(zh-Hans) .facts b::after{content:"："}
+/* Two screen pixels to each of the mark's, so that none of its thin strokes is lost. */
+.facts .mark{width:34px;height:22px}
+
+/* Opened by hand, a panel arrives in order (hobby.js numbers the steps and times them). A typed line
+   is uncovered a character at a time, with the caret one place ahead of it. */
+.keyed{position:relative;display:inline-block;white-space:nowrap}
+.keyed::after{content:"";position:absolute;left:0;top:.14em;bottom:.14em;width:1ch;background:var(--green);opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .arriving .keyed{animation:key-in var(--d,.4s) steps(var(--chars,12)) var(--t,0s) both,key-on .01s var(--t,0s) both}
+ .arriving .keyed::after{animation:key-caret var(--d,.4s) steps(var(--chars,12)) var(--t,0s)}
+ .arriving .staged{animation:hobby-in .24s steps(3) var(--t,0s) both}
+ /* The circuit and the board are drawn rather than dropped in. */
+ .arriving #circuit.staged{animation:draw-across .5s steps(10) var(--t,0s) both}
+ .arriving #board.staged{animation:draw-down .48s steps(8) var(--t,0s) both}
+}
+@keyframes key-in{from{clip-path:inset(0 calc(100% - 1ch) 0 0)}to{clip-path:inset(0 -1ch 0 0)}}
+@keyframes key-on{from{opacity:0}}
+@keyframes key-caret{from{left:0;opacity:1}to{left:100%;opacity:1}}
+@keyframes hobby-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes draw-across{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes draw-down{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+
+@media(max-width:800px){
+ /* One column inside a panel: the pictures first, then the words about them. */
+ .hobbies{gap:14px}
+ .hobby{grid-template-columns:minmax(0,1fr);row-gap:10px;align-content:start}
+ .hobby h3{font-size:clamp(14px,3.9vw,17px);order:0}
+ #f1 .team{order:0;font-size:14px}
+ #f1 .team .mark{width:92px}
+ #f1 .driver{font-size:clamp(22px,5.6vw,28px);margin:-8px 0}
+ #league .venue{order:4}
+ #league .facts{order:5;margin-top:-10px}
+}

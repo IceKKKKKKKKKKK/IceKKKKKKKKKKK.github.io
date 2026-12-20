@@ -1,0 +1,82 @@
+/* The strip along the bottom: a prompt, "Ask about Yangzhi", over the contact links. It mirrors #dock
+   at the top, and takes its colours from the page's variables, so it follows the ember theme too.
+   Answers are written on a page that rises above the prompt (ask.js). */
+:root{--ask-bar:52px}
+html.ask-on{scroll-padding-bottom:var(--ask-bar)}
+html.ask-on body{padding-bottom:var(--ask-bar)}
+#ask{position:fixed;z-index:43;left:0;right:0;bottom:0;font-size:16px;line-height:1.5;color:var(--paper)}
+body.open #ask{display:none}
+.ask-bar{background:var(--bg);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+.ask-inner{width:86vw;margin:0 auto}
+.ask-foot{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:51px}
+.ask-chat .ask-foot{min-height:40px}
+#ask nav{flex:none;margin:0;gap:clamp(13px,1.9vw,26px);flex-wrap:nowrap;white-space:nowrap;font-size:16px}
+#ask .hf-short{display:none}
+.ask-hint{margin:0;font-size:13px;color:var(--muted);opacity:.7;white-space:nowrap}
+
+/* The prompt, as in a terminal: a sign, the line being typed, and what will answer it. */
+#ask form{display:flex;height:38px;margin-top:10px;border:1px solid var(--rule)}
+#ask form:focus-within{border-color:var(--green)}
+#ask form button{color:var(--green)}
+#ask .ask-sign{flex:none;width:36px;font-size:17px}
+#ask input{flex:1;min-width:0;padding:0 10px 0 0;font-size:17px;background:none;border:0;outline:0;caret-color:var(--green);caret-shape:block}
+#ask input::placeholder{color:var(--muted);opacity:.65}
+#ask .ask-send{padding:0 14px}
+#ask .ask-send:hover{color:var(--bg);background:var(--green)}
+#ask .ask-send:disabled{color:var(--muted);background:none;opacity:.5;cursor:default}
+/* In the ember theme a fill is paper white with a red edge, as on the page. */
+[data-gaze=ember] #ask .ask-send:hover:enabled{background:var(--paper);box-shadow:inset 0 0 0 1px var(--green)}
+#ask .ask-pick{display:flex;align-items:center;gap:7px;padding:0 10px;font-size:14px;color:var(--muted);white-space:nowrap}
+.ask-pick::after{content:"";border:4px solid transparent;border-bottom-color:currentColor;border-top:0}
+#ask :is(.ask-pick:is(:hover,[aria-expanded=true]),.ask-sign:hover){color:var(--paper)}
+.ask-short{display:none}
+
+/* The page the answers are written on. It has no frame: the strip itself grows upwards. */
+.ask-page{position:relative;max-height:min(340px,100dvh - var(--ask-bar) - 76px);overflow-y:auto;overscroll-behavior:contain;padding:14px 0 4px;scrollbar-color:var(--rule) var(--bg);outline:0}
+.ask-page p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ask-by{margin-bottom:3px;font-size:12px;color:var(--muted);opacity:.75}
+.ask-by:empty{display:none}
+.ask-ink.problem{color:var(--muted)}
+.ask-ink:not([hidden])+.ask-more{margin-top:.8em}
+.ask-more{color:var(--green)}
+.ask-unseen{visibility:hidden}
+.ask-caret{display:none;position:absolute;width:.6em;height:1em;margin:.25em 0 0 1px;background:var(--green);pointer-events:none}
+:is(.writing,.waiting)>.ask-caret{display:inline-block}
+.waiting>.ask-caret{animation:ask-blink 1s steps(1) infinite}
+@keyframes ask-blink{50%{opacity:0}}
+.ask-heard{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* The commands that match what is typed, and the models and modes behind the button. */
+.ask-menu{max-height:min(320px,100dvh - var(--ask-bar) - 76px);overflow-y:auto;overscroll-behavior:contain;padding:10px 0 0;font-size:15px;scrollbar-color:var(--rule) var(--bg)}
+.ask-menu p{margin:0;padding:7px 10px 3px 30px;font-size:12px;color:var(--muted);opacity:.8}
+.ask-menu button{position:relative;display:flex;align-items:baseline;gap:2ch;width:100%;min-height:32px;padding:5px 10px 5px 30px;text-align:left}
+.ask-menu b{flex:none;font-weight:400;color:var(--green)}
+.ask-menu b:not(:only-child){min-width:15ch}
+.ask-menu span{min-width:0;color:var(--muted)}
+.ask-menu span:empty{display:none}
+.ask-menu button:is([aria-selected=true],:hover,:focus-visible){background:color-mix(in srgb,var(--green) 14%,transparent);outline:0}
+.ask-menu button[aria-selected=true] b{color:var(--paper)}
+.ask-menu button.on::before{content:"";position:absolute;left:11px;top:13px;width:8px;height:8px;background:var(--green)}
+#ask :is(.ask-page,form button):focus-visible{outline-offset:-2px}
+
+/* Less room: shorter link names first, then the links spread across their row. */
+@media(max-width:1060px){
+ #ask nav{font-size:15px;gap:clamp(11px,1.5vw,18px)}
+ #ask :is(.google,.hf-full){display:none}
+ #ask .hf-short{display:inline}
+}
+@media(max-width:800px){
+ .ask-hint{display:none}
+ #ask{font-size:15px}
+ #ask :is(.ask-sign,input){font-size:16px}
+ #ask .ask-pick{font-size:13px}
+ .ask-menu{font-size:14px}
+ :is(.ask-by,.ask-menu p){font-size:11px}
+ #ask nav{flex:1;justify-content:space-between;gap:0;font-size:clamp(11.6px,3.4vw,14px)}
+ .ask-chat .ask-foot{min-height:36px}
+ #ask form{margin-top:8px}
+ .ask-menu button{flex-direction:column;align-items:flex-start;gap:0}
+ .ask-menu b:not(:only-child){min-width:0}
+}
+@media(max-width:430px){.ask-long{display:none}.ask-short{display:inline}#ask .ask-send{padding:0 11px}#ask .ask-sign{width:30px}}
+@media(prefers-reduced-motion:reduce){.waiting>.ask-caret{animation:none}}

@@ -1,0 +1,76 @@
+/* A school's photographs, one at a time: the photo on the left, its caption, time and place on the
+   right, and a pixel map of the city with a pin where it was taken. Swiped and tapped like the
+   portraits at the top of the page. Markup is static in index.html; edu.js turns the pages.
+   Colours come from the theme variables only, so ember and bloom recolour all of it, map included. */
+.roll{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);column-gap:clamp(22px,3.4vw,46px);align-items:start;margin-bottom:14px}
+.roll-stage{position:relative;aspect-ratio:1.35;overflow:hidden;background:#050706;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.roll-stage:focus-visible{outline-offset:3px}
+.roll-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+/* Without scripts the first photo shows. With them, only the one being shown is laid out, so the
+   others load when they are close (edu.js fetches the neighbours ahead). */
+.roll-stage img:not(:first-child){visibility:hidden}
+.roll.turning .roll-stage img{display:none}
+.roll.turning .roll-stage img.on{display:block;visibility:visible}
+.roll-stage[data-side=left]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='24' viewBox='0 0 30 24'%3E%3Cpath d='M15 2 3 12l12 10v-7h12V9H15Z' fill='%2385faa1' stroke='%23080c0a' stroke-width='2'/%3E%3C/svg%3E") 3 12,w-resize}
+.roll-stage[data-side=right]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='24' viewBox='0 0 30 24'%3E%3Cpath d='M15 2 27 12 15 22v-7H3V9h12Z' fill='%2385faa1' stroke='%23080c0a' stroke-width='2'/%3E%3C/svg%3E") 27 12,e-resize}
+[data-gaze=ember] .roll-stage[data-side=left]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='24' viewBox='0 0 30 24'%3E%3Cpath d='M15 2 3 12l12 10v-7h12V9H15Z' fill='%23ff5747' stroke='%23080c0a' stroke-width='2'/%3E%3C/svg%3E") 3 12,w-resize}
+[data-gaze=ember] .roll-stage[data-side=right]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='24' viewBox='0 0 30 24'%3E%3Cpath d='M15 2 27 12 15 22v-7H3V9h12Z' fill='%23ff5747' stroke='%23080c0a' stroke-width='2'/%3E%3C/svg%3E") 27 12,e-resize}
+.roll-stage:active{cursor:grabbing}
+[data-gaze=ember] .roll-stage{background:#170b0b}
+
+/* Under the photo: which one it is, a tick for each, and the arrows. Built by edu.js. */
+.roll-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:42px;font-size:14px;line-height:1;color:var(--muted)}
+.roll-count{white-space:nowrap;min-width:5.5ch}
+.roll-count b{font-weight:400;color:var(--green)}
+.roll-ticks{display:flex;flex:1 1 auto;justify-content:center;min-width:0}
+.roll-ticks button{display:grid;place-items:center;flex:0 1 clamp(12px,1.6vw,18px);min-width:7px;height:30px}
+.roll-ticks button::after{content:"";width:6px;height:6px;background:var(--rule)}
+.roll-ticks button:is([aria-pressed=true],:hover)::after{background:var(--green)}
+.roll-arrows{display:flex;gap:4px}
+.roll-arrows button{width:32px;height:38px;font-size:21px;color:var(--green)}
+.roll-arrows button:hover{color:var(--paper)}
+
+/* The words. Every caption shares one cell, so the column keeps the height of the longest and the
+   map under it does not move as the photos turn. */
+.roll-notes{display:grid}
+.roll-note{grid-area:1/1;min-width:0}
+.roll.turning .roll-note{visibility:hidden}
+.roll.turning .roll-note.on{visibility:visible}
+.roll-note .where{margin:0;color:var(--green)}
+.roll-note h4{font-weight:400;font-size:clamp(17px,1.62vw,21px);line-height:1.35;color:var(--paper);margin:.32em 0 0;text-wrap:balance}
+.roll-note dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:14px 0 0;font-size:14px;line-height:1.5}
+.roll-note dt{color:var(--green)}
+.roll-note dd{margin:0;color:var(--paper);overflow-wrap:anywhere}
+
+/* The map: the city drawn as a grid of pixels (water, parks), with a pin for every photo of the
+   school and a crosshair on the one shown. Its cells are SVG units; the labels are HTML on top. */
+.roll-map{position:relative;margin-top:18px;border:1px solid var(--rule);color:var(--green);background:var(--bg)}
+.roll-map svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.roll-map .land{fill:var(--rule)}
+.roll-map .gap{fill:var(--bg)}
+.roll-map .water{fill:var(--green);opacity:.5}
+.roll-map .park{fill:var(--green);opacity:.2}
+.roll-map .spot{fill:var(--paper);opacity:.8}
+.roll-map .pin{fill:var(--green);opacity:.55}
+.roll-map .here{fill:var(--paper)}
+.roll-map .ring{fill:none;stroke:var(--paper);stroke-width:.34}
+.roll-map .mark{transition:transform .5s steps(7)}
+.roll-map .label{position:absolute;transform:translate(-50%,-50%);font-size:11px;line-height:1;letter-spacing:.06em;color:var(--muted);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.roll-map .label.river{color:var(--green);opacity:.8}
+.roll-map .city,.roll-map .scale{position:absolute;font-size:11px;line-height:1;letter-spacing:.06em;color:var(--paper);pointer-events:none;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.roll-map .city{left:8px;bottom:8px}
+/* A kilometre, as wide as one is on the map, with its name over it. */
+.roll-map .scale{right:8px;bottom:8px;padding-bottom:3px;border:1px solid var(--muted);border-top:0;text-align:center;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){
+ .roll-map .ring{transform-box:fill-box;transform-origin:center;animation:ping 1.5s steps(5) infinite}
+}
+@media(prefers-reduced-motion:reduce){.roll-map .mark{transition:none}}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
+
+@media(max-width:800px){
+ .roll{grid-template-columns:minmax(0,1fr)}
+ .roll-stage{aspect-ratio:1.08}
+ .roll-notes{margin-top:8px}
+ .roll-map{margin-top:16px}
+}
+@media(max-width:420px){.roll-map .label{font-size:10px}.roll-bar{font-size:13px}}

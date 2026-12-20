@@ -1,0 +1,63 @@
+/* A project that is open is a view of its own (enter.js). <html data-room> names the open panel and its
+   article has .room. Everything here applies only while that is set, so without enter.js the page
+   opens a project in place, as before. */
+
+/* The rest of the page steps aside. The introduction is not removed: it is parked above the page
+   with its geometry intact, so that home.js still folds the name into the strip at the top, where
+   the eyes of the theme are. It must not be fixed or given a z-index: either would make it a layer
+   of its own, and the strip would then cover the name. */
+html[data-room] .intro{position:absolute;top:-300vh;width:inherit;margin:0;visibility:hidden;pointer-events:none}
+html[data-room] #wordmark{visibility:visible;pointer-events:auto}
+html[data-room] main>:not(.intro,#research){display:none}
+html[data-room] #research>article:not(.room){display:none}
+
+/* The heading of the section is the way back. */
+.room-back{display:none;margin-right:-22px;color:var(--green)}
+html[data-room] .room-back{display:block}
+html[data-room] #research>h2{cursor:pointer}
+html[data-room] #research>h2:hover{color:var(--green)}
+@media(max-width:800px){.room-back{margin-right:-10px}}
+
+/* The strip is always down inside a project, so the way back starts clear of it. */
+html[data-room] main{padding-top:max(clamp(58px,7vw,98px),var(--bar) + 30px)}
+@media(max-width:800px){html[data-room] main{padding-top:calc(var(--bar) + 22px)}}
+
+/* Inside, the button that opened the project has nothing left to open, and the title is only a title.
+   The margin makes "scroll to this project" (home.js, for an address that names a panel) mean the
+   top of the page, where the way back is. */
+article.room{margin-bottom:0}
+html[data-room] #research>article.room{scroll-margin-top:100vh}
+article.room .more{display:none}
+article.room h3.opens{cursor:auto}
+article.room h3.opens:hover{color:inherit}
+[data-gaze=ember] article.room h3.opens:hover{color:#ff6051}
+
+@media(prefers-reduced-motion:no-preference){
+  /* Going in and coming out, the picture and the title travel to their new place while the rest of
+     the page changes in a few steps. enter.js sets .room-moving for as long as that takes. */
+  html.room-moving #research>h2{view-transition-name:room-head}
+  html.room-moving article.room-vt>figure{view-transition-name:room-figure}
+  html.room-moving article.room-vt>.paper{view-transition-name:room-paper}
+  @media(max-width:800px){
+    /* Here .paper has no box of its own. */
+    html.room-moving article.room-vt .venue{view-transition-name:room-venue}
+    html.room-moving article.room-vt h3{view-transition-name:room-title}
+  }
+  /* Nothing else is named, on purpose. The strips at the top and bottom stay part of the page: what
+     sits in them is shown and hidden by other files, and a named part that stops being rendered
+     ends the whole transition at once. What travels is drawn above the page, so each part is seen
+     through a window that enter.js holds still between the strips (cut() there). */
+  html.room-cut::view-transition-image-pair(*){inset:0 0 auto;height:var(--room-window,100vh);clip-path:inset(0 -100vw)}
+  html.room-cut::view-transition-image-pair(root){inset:0;height:auto;clip-path:none}
+  /* Both halves keep the same clock, so what is in both (the strips, the cracks) never flickers. */
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:steps(7,jump-none)}
+  ::view-transition-group(*){animation-duration:.52s;animation-timing-function:cubic-bezier(.2,.75,.25,1)}
+  /* What the project holds arrives after its picture has. */
+  html.room-arriving .details>*{animation:room-rise .5s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:calc(.2s + var(--n,0)*.07s)}
+  html.room-arriving .details{animation:room-fade .4s .12s steps(5,jump-none) backwards}
+  /* Without view transitions the change is a short fade. */
+  html.room-plain main{animation:room-fade .36s steps(6,jump-none)}
+}
+@keyframes room-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes room-fade{from{opacity:0}}
+@media print{html[data-room] .intro{position:static;visibility:visible}}

@@ -1,0 +1,25 @@
+/* The news line in the strip at the top. The sentences and the typing are in news.js. */
+#news{
+  position:fixed;z-index:45;top:env(safe-area-inset-top);left:0;height:48px;margin:0;display:flex;align-items:center;
+  pointer-events:none;white-space:nowrap;font-size:14px;line-height:1.25;color:var(--muted);
+  /* It comes down with the strip (see #dock in style.css). */
+  transform:translateY(calc(clamp(0,(1 - var(--fold,0))*2,1)*-1*var(--bar)));
+}
+#news b{font-weight:400;color:var(--green)}
+#news i{display:inline-block;width:.5em;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--green)}
+.news-rest{visibility:hidden}
+body.open #news{display:none}
+/* Where the strip has no room beside the name, a line of its own under it. */
+#news.under{
+  z-index:43;top:var(--bar);left:0;right:0;height:auto;justify-content:center;padding:5px 10px 6px;font-size:12px;white-space:normal;text-align:center;text-wrap:balance;
+  background:var(--bg);border-bottom:1px solid var(--rule);
+  transform:translateY(calc(clamp(0,(1 - var(--fold,0))*2,1)*-1*(var(--bar) + 100%)));
+}
+/* While the line is being deleted the eyes are not there yet. Then they open, in what is left of
+   the wind-up before the theme turns (dwell in home.js is 1.1s). */
+html.news-out .watchers{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  #news i{animation:news-caret 1s steps(1) infinite}
+  html.news-swap[data-gaze=watch] .watchers{animation:notice .8s .3s both}
+}
+@keyframes news-caret{50%{opacity:0}}
