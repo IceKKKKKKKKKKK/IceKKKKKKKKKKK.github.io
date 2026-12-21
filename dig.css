@@ -31,5 +31,5 @@ body.open #dig,#media:has(#pair:not([hidden])) #dig{display:none}
 #research>h2.dig-probe::after{display:none}
 #dig-soil{position:absolute;z-index:3;pointer-events:none}
 /* The mound opens and closes in steps, and so does a step sideways after the arrow. */
-@media(prefers-reduced-motion:no-preference){#dig .dig-mound{transition:transform .2s steps(4)}#dig{transition:left .24s steps(4)}}
+@media(prefers-reduced-motion:no-preference){#dig .dig-mound{transition:transform .2s steps(4)}}
 @media print{#dig,#dig-soil{display:none}}

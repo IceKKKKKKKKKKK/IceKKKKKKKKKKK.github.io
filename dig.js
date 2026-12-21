@@ -116,9 +116,14 @@
     set('--dig-h', rows * px - reach); set('--dig-in', COLS * px + 9);
     set('--dig-pad', Math.max(0, Math.round((crown + 5) * px - reach - .72 * size)));
   }
-  function place() {
+  // Where it has to stand for its shovel to be under the arrow, as the arrow is now.
+  const spot = () => {
     const a = album.getBoundingClientRect(), m = media.getBoundingClientRect(), i = icon.getBoundingClientRect();
-    const x = Math.round(a.left - m.left + i.left + i.width / 2 - (SHAFT + .5) * px);
+    return Math.round(a.left - m.left + i.left + i.width / 2 - (SHAFT + .5) * px);
+  };
+  let stood = 0;
+  function place() {
+    const a = album.getBoundingClientRect(), m = media.getBoundingClientRect(), x = stood = spot();
     mole.style.setProperty('--dig-x', x + 'px');
     mole.style.setProperty('--dig-y', Math.round(a.bottom - m.top) + 'px');
     mole.style.setProperty('--dig-max', Math.max(120, Math.floor(m.width - x)) + 'px');
@@ -276,13 +281,16 @@
     if (still.matches) return Promise.resolve();
     return beast.animate(UP, { duration: 440, easing: 'steps(9,end)' }).finished.catch(() => {});
   }
-  // The shovel goes up by one cell, and the arrow in the frame with it.
+  // The shovel goes up by one cell, and the arrow in the frame with it: but only while the arrow is
+  // still over the shovel. A turn of the portrait changes the word beside the arrow and so moves
+  // the arrow; the animal does not go after it.
   const lift = by => [{ transform: 'translateY(0)', easing: 'step-end' }, { transform: 'translateY(' + -by + 'px)', offset: .22, easing: 'step-end' }, { transform: 'translateY(0)', offset: .68 }, { transform: 'translateY(0)' }];
   function nudge() {
     if (state !== 'out' || document.hidden || still.matches || !icon) return;
+    const under = Math.abs(spot() - stood) <= 2;
     for (const delay of [0, 380]) {
       tool.animate(lift(1), { duration: 380, delay });
-      icon.animate(lift(px), { duration: 380, delay });
+      if (under) icon.animate(lift(px), { duration: 380, delay });
     }
   }
   setInterval(nudge, 2600);
@@ -300,14 +308,15 @@
     mole.classList.remove('heap', 'out', 'say', 'idle');
     mole.hidden = false;
     if (dig && !still.matches) { await tunnel(mine); if (mine !== run) return; }
+    // If the portrait was turned again during the dig, the arrow has moved: it comes up under where
+    // the arrow is now, and from then on stays where it came up.
+    place();
     mole.classList.add('heap');
     if (!still.matches) { await wait(210); if (mine !== run) return; }
     await rise();
     if (mine !== run) return;
     state = 'out';
-    // It comes up where the trail led. If the portrait was turned again meanwhile, the arrow has
-    // moved on, and it goes after it.
-    follow();
+    nudge();
     type(mine);
     leaving = setTimeout(leave, STAY);
   }
@@ -341,13 +350,6 @@
     mole.classList.remove('heap', 'out', 'say', 'idle');
     settle();
   }
-  // When the label beside the arrow changes, the arrow moves. The animal stays out and steps after
-  // it (dig.css moves it in a few steps).
-  function follow() {
-    build(); place();
-    nudge();
-  }
-
   // The states in which the corner link is not there to point at.
   const blocked = () => document.body.classList.contains('open') || (pair && !pair.hidden) || 'room' in root.dataset
     || album.inert || !!document.getElementById('ask-void') || !icon || !icon.isConnected || !icon.getBoundingClientRect().width;
@@ -355,8 +357,8 @@
     const now = label.textContent;
     if (now === seen) return;
     seen = now;
-    if (state === 'out') follow();
-    else if (!wanted && !over && now !== 'Original') { wanted = true; watch(); }
+    if (state === 'out') return;   // it stays where it is
+    if (!wanted && !over && now !== 'Original') { wanted = true; watch(); }
   }
   let watching = 0;
   function watch() {
