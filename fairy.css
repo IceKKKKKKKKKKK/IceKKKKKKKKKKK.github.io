@@ -1,0 +1,14 @@
+/* The cave fairy of fairy.js. Its canvas covers the window while one is about: it comes out of the
+   left eye of the name, so it is over the name and both strips, and takes no clicks. */
+#fairy{position:fixed;left:0;top:0;width:100%;height:100%;z-index:46;pointer-events:none}
+/* What it glows over the Email link, for a second, in the ice blue of its light. The words come up
+   over the prompt: a dark ground with a soft edge keeps them apart from what is written there. */
+#fairy-say{position:fixed;z-index:46;margin:0;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;
+  font-size:14px;line-height:1.2;color:#e6f4ff;text-shadow:0 0 2px #fff,0 0 7px rgba(140,200,255,.95),0 0 18px rgba(140,200,255,.8);opacity:0;
+  padding:2px 7px 3px;background:var(--bg);box-shadow:0 0 7px 5px var(--bg)}
+#fairy-say.on{animation:fairy-say 1s both}
+@keyframes fairy-say{0%{opacity:0;transform:translate(-50%,-70%)}14%,78%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-118%)}}
+/* The link under it, lit meanwhile. An animation, so that it wins over whatever colours the link has. */
+a.fairy-lit{animation:fairy-lit 1s both}
+@keyframes fairy-lit{14%,78%{color:#e6f4ff;text-decoration-color:rgb(140,200,255);text-shadow:0 0 2px rgba(255,255,255,.8),0 0 11px rgba(140,200,255,.9)}}
+@media print{#fairy,#fairy-say{display:none}}

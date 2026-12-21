@@ -42,6 +42,8 @@ body.open :is(#bloom-petals,#bloom-eyes){display:none}
 
 @media(prefers-reduced-motion:no-preference){
   #rift{transition:opacity .65s ease-out,filter 1.3s}
+  /* A garden on the plain page (a long visit): the cracks fade in already cooled, never as lava. */
+  html.bloom-cold #rift{transition:opacity .65s ease-out}
   #bloom-garden,#bloom-petals{transition:opacity .65s ease-out}
   .moe{transition:opacity .2s}
   html.weeping[data-gaze=ember] :is(.watchers,#wordmark .eye){animation:weep .44s steps(2,jump-none) infinite alternate}

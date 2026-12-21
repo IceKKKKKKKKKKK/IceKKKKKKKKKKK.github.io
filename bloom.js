@@ -3,10 +3,14 @@
 // round anime eyes, the page goes back to its green palette, plants and flowers grow out of the
 // cracks at the two edges, and cherry petals drift down the page. After twenty seconds the eyes
 // close and the page is as it first loaded. Reset and Escape end it sooner.
+// A visit also brings the garden by itself: after fifteen seconds of looking at the plain page it
+// grows without the ember theme first, from cracks that appear as cooled rock (Yangzhi, 2026-12-20).
+// That happens once a visit, and not at all once the garden has come some other way.
 //
 // The state is data-gaze="bloom" on <html>. home.js keeps it while the reader scrolls (one line in
-// updateReading), sends every exit from the ember theme here (bloomOut, called from clearGaze) and
-// ends it in endGaze; everything else is here and in bloom.css.
+// updateReading), sends every exit from the ember theme here (bloomOut, called from clearGaze),
+// paints the cracks for a garden on the plain page (showRift) and ends it in endGaze; everything
+// else is here and in bloom.css.
 (() => {
   const root = document.documentElement;
   const NS = 'http://www.w3.org/2000/svg';
@@ -15,6 +19,7 @@
   const CRY = 2100;    // how long the eyes cry before they change
   const SOB = 900;     // the same when the reader asked to leave the ember theme
   const STAY = 20000;  // how long the garden lasts
+  const VISIT = 15000; // a visit this long brings the garden to the plain page
   const GROW = 2600;   // how long the garden takes to grow
   const clamp = (t, a = 0, b = 1) => Math.max(a, Math.min(b, t));
   const rand = Math.random;
@@ -405,7 +410,7 @@
   }
 
   // ---- the sequence ---------------------------------------------------------------------------
-  let phase = null, auto = 0, turning = 0, lasting = 0, closing = 0, seen, button;
+  let phase = null, auto = 0, turning = 0, lasting = 0, closing = 0, seen, button, bloomed = false;
 
   function begin(asked) {
     if (phase || root.dataset.gaze !== 'ember' || document.getElementById('ask-void')) return;
@@ -421,7 +426,21 @@
     dry();
     // Not behind the black hole, which keeps the ember theme until it resets the page.
     if (root.dataset.gaze !== 'ember' || document.getElementById('ask-void')) { phase = null; return; }
+    grow();
+  }
+  // The garden on the plain page, after a long visit: no ember theme and no tears, the cracks
+  // appear already cooled and the anime eyes open in place of the green ones.
+  function wake() {
+    if (phase || bloomed || root.dataset.gaze || typeof globalThis.showRift !== 'function') return;
+    root.classList.add('bloom-cold');
+    globalThis.showRift();
+    void getComputedStyle(rift).opacity;  // the cracks were hidden: let them fade in, not jump
+    grow();
+    setTimeout(() => root.classList.remove('bloom-cold'), 1400);
+  }
+  function grow() {
     phase = 'bloom';
+    bloomed = true;
     seen = root.dataset.gaze = 'bloom';
     try { globalThis.syncPortrait?.(); } catch {}
     seed = Math.floor(Math.random() * 4294967296);
@@ -527,5 +546,19 @@
     // The name's dock slides and moves the pair for a moment after the theme changes.
     setInterval(() => { if (root.dataset.gaze) place(); }, 400);
     if (seen === 'ember') { seen = undefined; gazeChanged(); }
+
+    // The visit's clock. Only time with the tab in front counts. Once it has run out, the garden
+    // waits for the plain page: no theme on, no black hole, no portrait viewer or photo open.
+    // The black hole puts the page back as it first loads, so the clock starts again after it.
+    let visited = 0;
+    const visit = setInterval(() => {
+      if (bloomed) return clearInterval(visit);
+      if (document.getElementById('ask-void')) visited = 0;
+      else if (!document.hidden) visited += 1000;
+      if (visited < VISIT || root.dataset.gaze || document.getElementById('ask-void')
+        || document.body.classList.contains('open') || document.querySelector('dialog[open]')) return;
+      clearInterval(visit);
+      wake();
+    }, 1000);
   }
 })();

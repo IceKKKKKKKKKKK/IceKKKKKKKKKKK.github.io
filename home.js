@@ -302,7 +302,7 @@ function count(figure, wait) {
   const start = performance.now()+wait;
   figure.textContent = (0).toFixed(places);
   const tick = now => {
-    const t = Math.max(0,Math.min(1,(now-start)/460));
+    const t = Math.max(0,Math.min(1,(now-start)/650));
     figure.textContent = t===1 ? value : (value*t*(2-t)).toFixed(places);
     if (t<1) counting = requestAnimationFrame(tick);
   };
@@ -624,9 +624,18 @@ function endGaze() {
   clearGaze();
 }
 function dismissGaze() {
-  if (!reading || !root.dataset.gaze) return;
-  dismissed.add(reading);
+  // The garden a long visit grows (bloom.js) has no project behind it; the black hole's ember
+  // theme has none either, and it resets the page itself.
+  if (!root.dataset.gaze || (!reading && root.dataset.gaze !== 'bloom')) return;
+  if (reading) dismissed.add(reading);
   clearGaze();
+}
+// bloom.js grows its garden straight from the plain page after a long visit: the cracks come first.
+function showRift() {
+  clearTimeout(fadeTimer);
+  resetGaze.hidden = false;
+  paintRift();
+  rift.hidden = false;
 }
 resetGaze.addEventListener('click',dismissGaze);
 

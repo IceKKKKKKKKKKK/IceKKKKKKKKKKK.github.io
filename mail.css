@@ -1,0 +1,18 @@
+/* The two addresses that mail.js types in the prompt of the strip, in place of the line being
+   typed. They are text: they can be selected, and a click on one copies it. Where the row is too
+   narrow for both, the second goes under the first and the prompt grows by a line. */
+#ask form.mailing{height:auto;min-height:38px}
+#ask form.mailing input{display:none}
+.mail-line{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 2.4ch;margin:0;padding:5px 10px 5px 0;font-size:16px;line-height:1.5;white-space:nowrap;
+  user-select:text;-webkit-user-select:text;cursor:text;outline:0}
+.mail-who{color:var(--muted);opacity:.75}
+.mail-at{color:var(--paper);cursor:copy}
+.mail-at:hover{color:var(--green)}
+.mail-item.copied .mail-who{color:var(--green);opacity:1}
+.mail-line i{display:inline-block;width:.6em;height:1em;margin-left:1px;vertical-align:-.14em;background:var(--green)}
+#ask form .mail-shut{flex:none;align-self:stretch;width:30px;font-size:17px;color:var(--muted)}
+#ask form .mail-shut:hover{color:var(--paper)}
+@media(max-width:640px){
+ #ask form.mailing :is(.ask-pick,.ask-send){display:none}
+ .mail-line{font-size:clamp(11px,3.3vw,13px);padding:6px 0;gap:0 2ch}
+}
