@@ -1,8 +1,8 @@
 // The way out of the ember theme. Click the eyes in the top strip, leave the ember theme on for ten
 // seconds, or leave it any other way (Reset, Escape, closing the project): the eyes cry, turn into
 // round anime eyes, the page goes back to its green palette, plants and flowers grow out of the
-// cracks at the two edges, and cherry petals drift down the page. After twenty seconds the eyes
-// close and the page is as it first loaded. Reset and Escape end it sooner.
+// cracks at the two edges, and cherry petals drift down the page. After twenty seconds the
+// first garden winters in place. Reset and Escape can end either season early.
 // A visit also brings the garden by itself: after fifteen seconds of looking at the plain page it
 // grows without the ember theme first, from cracks that appear as cooled rock (Yangzhi, 2026-12-20).
 // That happens once a visit, and not at all once the garden has come some other way.
@@ -152,6 +152,7 @@
   const RING = [[5, 0], [5, 2], [4, 4], [2, 5], [0, 5], [-2, 5], [-4, 4], [-5, 2], [-5, 0], [-5, -2], [-4, -4], [-2, -5], [0, -5], [2, -5], [4, -4], [5, -2]];
   const PLOT = 15;  // one root to a square this wide, in canvas pixels
   let growing = 0, clearing = 0, seed = 1;  // one seed to a garden: sown again after a resize, it is the same garden
+  let plants, winter, wintered = false;
 
   function sow(instant) {
     cancelAnimationFrame(growing);
@@ -320,6 +321,14 @@
       else tuft(x, y, t + 160);
     });
     const plan = cells.filter(c => c[5] || c[0] <= petalAt[c[2] * w + c[1]]).sort((a, b) => a[0] - b[0]);
+    // Keep the wood even where a flower later covers its tip. The last coat of paint
+    // on each cell tells winter exactly which petals and leaves to shed.
+    if (!wintered || winter) {
+      const wood = new Map(), surface = new Map();
+      for (const c of cells) if (VINE.includes(c[3])) wood.set(c[2] * w + c[1], c);
+      for (const c of plan) surface.set(c[2] * w + c[1], c);
+      plants = { wood, surface, seed };
+    }
 
     let next = 0;
     const draw = until => {
@@ -331,7 +340,11 @@
         ctx.fillRect(x, y, 1, 1);
       }
     };
-    if (instant) return draw(Infinity);
+    if (instant) {
+      draw(Infinity);
+      winter?.replant(plants);
+      return;
+    }
     const began = performance.now();
     growing = requestAnimationFrame(function frame(now) {
       draw(now - began);
@@ -447,7 +460,16 @@
     sow(reduced.matches);
     scatter();
     place();
-    lasting = setTimeout(close, STAY);
+    lasting = setTimeout(firstSnow, STAY);
+  }
+  function firstSnow() {
+    if (phase !== 'bloom') return;
+    if (wintered || reduced.matches || !plants || !globalThis.winterGarden
+      || document.getElementById('ask-void')) return close();
+    winter = globalThis.winterGarden(garden, plants, close);
+    if (!winter) return close();
+    wintered = true;
+    still();
   }
   // The garden is over: the eyes close, then home.js puts the page back as it first loads.
   function close() {
@@ -469,7 +491,9 @@
     root.classList.remove('weeping', 'wink', 'bloom-closing');
     dry();
     if (phase === 'bloom') {
-      still();
+      if (winter) winter.stop();
+      else still();
+      winter = plants = null;
       cancelAnimationFrame(growing);
       clearTimeout(clearing);
       clearing = setTimeout(() => garden.getContext('2d').clearRect(0, 0, garden.width, garden.height), 760);
@@ -538,7 +562,7 @@
       schedulePlace();
       if (phase !== 'bloom') return;
       measureSky();
-      if (reduced.matches) scatter();
+      if (reduced.matches && !winter) scatter();
       // home.js repaints the cracks 140 ms after the last resize; the garden follows them.
       clearTimeout(settle);
       settle = setTimeout(() => { if (phase === 'bloom') sow(true); place(); }, 260);

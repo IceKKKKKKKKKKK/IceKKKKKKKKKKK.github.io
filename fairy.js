@@ -1,6 +1,6 @@
 // A cave fairy: the small winged light that, deep in a mine, leads the way to something worth
-// finding. Every ten to thirty seconds one flies out of the left eye of the name, wanders to the
-// Email link by a path that is never the same twice, rests on it for a few seconds, glows the words
+// finding. Every ten to thirty seconds one flies out of the left eye of the name, follows one
+// margin down to Email, rests on the link for a few seconds, glows the words
 // "contact me" for a second, and bursts into sparks: a hint that a note about work together, or an
 // opening, is welcome.
 // One at a time, and none while the tab is hidden, the full portrait viewer or a photo is open,
@@ -10,6 +10,7 @@
 (() => {
   'use strict';
   const root = document.documentElement;
+  const column = document.querySelector('main');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const between = (a, b) => a + Math.random() * (b - a);
   const SAY = { en: 'contact me', zh: '联系我' };
@@ -68,24 +69,35 @@
   let ratio = 1;
   function size() {
     ratio = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.round(innerWidth * ratio), h = Math.round(innerHeight * ratio);
+    // A reserved scrollbar gutter can make the fixed canvas narrower than the viewport.
+    const width = canvas.clientWidth;
+    const w = Math.round(width * ratio), h = Math.round(innerHeight * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    return width;
   }
 
   // Out of the eye, the flight, the rest on the link, the words, the burst.
-  const SPEED = 92, OUT = 800, REST = 2800, GLOW = 1000, BURST = 950, LIMIT = 30000;
+  const REST = 2800, GLOW = 1000, BURST = 950;
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const ease = u => u * u * (3 - 2 * u);
+  let nextRight = false;
   function spawn() {
     const link = mail(), from = eye();
     if (busy() || !link || !from) return later();
     const said = SAY[(root.lang || '').startsWith('zh') ? 'zh' : 'en'];
     let r = link.getBoundingClientRect();
     let { x, y } = from;
-    // What makes this flight its own: how wide and how fast it swings, and which way it leaves the eye.
-    const a1 = between(0, 6.3), a2 = between(0, 6.3), a3 = between(0, 6.3);
-    const w1 = between(1.1, 2.1), w2 = between(2.6, 3.9), w3 = between(.35, .7), s1 = between(.8, 1.2), s2 = between(.4, .75), s3 = between(.3, .7);
-    // Upwards, unless the name is docked in the strip at the top of the window: then there is no room
-    // above the eye, and it leaves downwards.
-    const away = between(.5, 2.6) * (y < 44 ? 1 : -1);
+    // Alternate banks. Cross the page above the introduction and just above the links,
+    // spending most of the flight in the dark space outside the reading column.
+    const right = nextRight;
+    nextRight = !right;
+    const startY = clamp(from.y - 60, 56, 86);
+    const distance = right ? document.body.clientWidth - from.x : from.x;
+    const out = clamp(900 + distance * 1.4, 1150, 2350);
+    const glide = clamp((r.top - startY) * between(9, 12), 5200, 12500);
+    const land = clamp((right ? document.body.clientWidth - r.right : r.left) * 1.8 + 550, 850, 2550);
+    const turns = between(2, 3.5) * 2 * Math.PI, offset = between(0, 2 * Math.PI);
+    let cell = CELL;
     const dust = [], sparks = [], streaks = [];
     let phase = 'out', since = 0, t0 = 0, last = 0, shed = 0;
 
@@ -111,24 +123,34 @@
       if (!t0) t0 = last = since = now;
       const dt = Math.min(50, now - last) / 1000, t = (now - t0) / 1000; last = now;
       if (busy() || !link.isConnected) return over();
-      size();
+      const width = size();
       r = link.getBoundingClientRect();
-      const to = { x: r.left + r.width / 2, y: r.top - 4 }, dx = to.x - x, dy = to.y - y, far = Math.hypot(dx, dy);
-      if (phase === 'out') {
-        // Out of the eye, slowly, and to one side.
-        x += Math.cos(away) * 34 * dt; y += Math.sin(away) * 34 * dt;
-        if (now - since >= OUT) { phase = 'fly'; since = now; }
-      } else if (phase === 'fly') {
-        // Towards the link, but never straight: the heading swings three ways at once, less and
-        // less as it nears. It is kept off the edges of the window.
-        // On a long way (a tall phone, from the strip at the top) the swing dies down after ten
-        // seconds, so that it arrives by flying and not by the limit.
-        const sway = Math.min(1, far / 170) * Math.max(0, 1 - Math.max(0, t - 10) / 5);
-        const heading = Math.atan2(dy, dx) + sway * (s1 * Math.sin(t * w1 + a1) + s2 * Math.sin(t * w2 + a2) + s3 * Math.sin(t * w3 + a3));
-        const pace = SPEED * (.45 + .55 * Math.min(1, far / 90)) * (1 + .22 * Math.sin(t * 2.3 + a2));
-        x += Math.cos(heading) * pace * dt; y += Math.sin(heading) * pace * dt + Math.sin(t * 7 + a1) * 7 * dt;
-        x = Math.min(innerWidth - 8, Math.max(8, x)); y = Math.min(innerHeight - 4, Math.max(8, y));
-        if (far < 10 || now - t0 > LIMIT) { phase = 'rest'; since = now; }
+      const to = { x: r.left + r.width / 2, y: r.top - 4 };
+      if (phase === 'out' || phase === 'fly') {
+        const box = column.getBoundingClientRect();
+        const gap = Math.min(320, right ? width - box.right : box.left);
+        const mid = Math.max(5, gap / 2), edge = right ? width - mid : mid;
+        const elapsed = now - t0;
+        if (elapsed < out) {
+          const u = elapsed / out;
+          x = from.x + (edge - from.x) * ease(u);
+          y = from.y + (startY - from.y) * (1 - (1 - u) ** 4) + 5 * Math.sin(u * 2 * Math.PI);
+        } else if (elapsed < out + glide) {
+          phase = 'fly';
+          const u = (elapsed - out) / glide, wave = Math.sin(Math.PI * u);
+          const swing = .72 * Math.sin(turns * u + offset) + .28 * Math.sin(t * 4.3);
+          x = edge + Math.max(0, mid - 12) * wave * swing;
+          y = startY + (to.y - startY) * u + wave * (13 * Math.sin(t * 2.8 + offset) + 4 * Math.sin(t * 6));
+        } else {
+          // The narrow gap below the prompt leads back to Email from either side.
+          const u = Math.min(1, (elapsed - out - glide) / land);
+          x = edge + (to.x - edge) * ease(u);
+          y = to.y + 2 * Math.sin(u * 4 * Math.PI);
+          if (u === 1) { phase = 'rest'; since = now; }
+        }
+        x = clamp(x, 5, width - 5);
+        y = clamp(y, 8, innerHeight - 8);
+        cell = Math.min(CELL, Math.min(x, width - x) / 4.5);
       } else if (phase === 'rest' || phase === 'glow') {
         // On the link, rising and falling a little as it breathes.
         const gy = to.y + Math.sin(t * 3.1) * 2.2;
@@ -157,11 +179,20 @@
         const seen = Math.min(1, (now - t0) / 500), bright = phase === 'glow' ? 1.5 : 1 + .25 * Math.sin(t * 5);
         // Its light, then the fairy itself, then the dust it sheds.
         const halo = g.createRadialGradient(x, y, 0, x, y, 20);
-        halo.addColorStop(0, rgba(.42 * seen * bright)); halo.addColorStop(.45, rgba(.16 * seen * bright)); halo.addColorStop(1, rgba(0));
+        halo.addColorStop(0, rgba(.5 * seen * bright)); halo.addColorStop(.45, rgba(.20 * seen * bright)); halo.addColorStop(1, rgba(0));
         g.fillStyle = halo; g.fillRect(x - 20, y - 20, 40, 40);
         g.globalAlpha = seen;
-        const rows = BEAT[Math.floor(now / 85) % 2], left = Math.round(x) - 9, top = Math.round(y) - 7;
-        rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') { g.fillStyle = INK[row[i]]; g.fillRect(left + i * CELL, top + j * CELL, CELL, CELL); } });
+        // Round the cell boundaries, even on a phone where a wing is only a few pixels wide.
+        const rows = BEAT[Math.floor(now / 85) % 2];
+        const grid = n => Math.round(n * ratio) / ratio;
+        rows.forEach((row, j) => {
+          const top = y + (j - 3.5) * cell;
+          for (let i = 0; i < row.length; i++) if (row[i] !== '.') {
+            const left = x + (i - 4.5) * cell;
+            g.fillStyle = INK[row[i]];
+            g.fillRect(grid(left), grid(top), grid(left + cell) - grid(left), grid(top + cell) - grid(top));
+          }
+        });
         g.globalAlpha = 1;
         shed += dt;
         if (shed > .075) { shed = 0; dust.push({ x: x + between(-4, 4), y: y + between(0, 5), vx: between(-9, 9), vy: between(4, 20), age: 0, life: between(.4, .8), ink: SPARK[1 + (Math.random() * 3 | 0)] }); }
@@ -206,7 +237,6 @@
       g.globalAlpha = 1;
       requestAnimationFrame(frame);
     }
-    size();
     canvas.hidden = false;
     requestAnimationFrame(frame);
   }

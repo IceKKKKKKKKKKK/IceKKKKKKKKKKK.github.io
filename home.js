@@ -602,7 +602,7 @@ function syncPortrait() {
 album.addEventListener('load',syncPortrait);
 window.addEventListener('message', event=>{
   if (event.source!==album.contentWindow) return;
-  if (event.data==='portrait:reset') dismissGaze();
+  if (event.data==='portrait:reset' || (event.data==='portrait:escape' && root.dataset.winter)) dismissGaze();
   if (event.data==='portrait:close'||event.data==='portrait:expand') updateReading();
 });
 function clearGaze() {
@@ -658,7 +658,7 @@ function visibleProject() {
 }
 function updateReading() {
   // The ember theme stays until it is reset, and so does what bloom.js turns it into.
-  if (isHot() || root.dataset.gaze === 'bloom') return;
+  if (isHot() || (root.dataset.gaze === 'bloom' && !root.dataset.winter)) return;
   const panel = visibleProject();
   if (reading === panel) return;
   clearGaze();

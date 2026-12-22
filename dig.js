@@ -350,9 +350,69 @@
     mole.classList.remove('heap', 'out', 'say', 'idle');
     settle();
   }
+  // A second visit in winter, independent of the once-only portrait hint. Use the same
+  // fur, face, shovel and mound, with a knitted cap pulled down to the eyebrows.
+  globalThis.winterDig = kind => {
+    if (state !== 'under') bury();
+    const pit = document.createElement('div');
+    pit.id = 'winter-dig';
+    pit.setAttribute('aria-hidden', 'true');
+    const group = (parent, name, tag = 'g') => {
+      const el = document.createElementNS(NS, tag);
+      el.setAttribute('class', name);
+      parent.append(el);
+      return el;
+    };
+    const scene = group(pit, 'snow-pit', 'svg');
+    scene.setAttribute('viewBox', '0 0 40 30');
+    const animal = group(scene, 'snow-beast');
+    paint(animal, MOLE, 11, 11);
+    const cap = group(animal, 'snow-cap');
+    paint(cap, [
+      '......rrrrrrr........',
+      '....rrRRRRRRRrr......',
+      '...rRRRLLLRRRRRr.....',
+      '..rRRrrLLRRRRRRRr....',
+      '.rRRr.rRRRRRRRRRRr...',
+      '.rrr.rRLRRRRRRRRRRr..',
+      '.rr..rRRRRRRRRRRRrr..',
+      '....rRRRRRRRRRRRrrrr.',
+      '....rrrrrrrrrrrrrrrr.',
+      '...wwwwwwwwwwwwwwwwww',
+      '...wwwPwwwPwwwPwwwPww',
+      '...PwwPwwwPwwwPwwwPwP',
+      '....PPPPPPPPPPPPPPPP.',
+    ], 7, 1);
+    paint(group(cap, 'snow-bobble'), ['.www.', 'wwwww', 'wwwww', 'PwwwP', '.PPP.'], 6, 6);
+    paint(group(animal, 'snow-blink'), ['ggggggggggggggg','ggkkgggggggkkgg'], 11, 15);
+    if (kind !== 'quiet') {
+      paint(animal, ['rRRRRRRRRRRRRRr', '.RLLRRRRRRRLLR.', '..RRRrrrrrrrrr.', '..RLR..........', '..RRR..........', '..w.w..........'], 11, 23);
+    }
+    if (kind === 'gust') {
+      const blade = group(animal, 'snow-spade');
+      paint(blade, ['.www.', 'wwwww', ...BLADE, ...Array(8).fill('..h..')], 28, 12);
+      paint(blade, ['ggggggg', '.gggggg'], 25, 22);
+      paint(group(animal, 'snow-spray'), ['....w.', '.w....', '...ww.', 'w.....'], 29, 10);
+    } else if (kind === 'lantern') {
+      paint(animal, ['gggggg', '.ggggg'], 25, 21);
+      paint(group(animal, 'snow-lamp'), ['...h...', '..h.h..', '.hhhhh.', 'hhhhhhh', '.hYYYh.', '.hYwYh.', '.hYwYh.', '.hYYYh.', 'hhhhhhh'], 28, 18);
+    }
+    paint(animal, ['.ggg......ggg.', 'ggggg....ggggg', 'pspsp....pspsp'], 12, 24);
+    paint(group(animal, 'snow-breath'), ['...P..', '.P..PP', '.....P', '..P...'], 4, 18);
+    const bank = group(scene, 'snow-bank');
+    paint(bank, MOUND, 6, 26);
+    paint(bank, [
+      '.........wwwwwww.........',
+      '.....wwwwwPPPPwwwwww.....',
+      '..wwwwPPPPdddddddPPwwww..',
+      'wwwPPPdddddddddddddPPPwww',
+    ], 6, 25);
+    return pit;
+  };
+
   // The states in which the corner link is not there to point at.
   const blocked = () => document.body.classList.contains('open') || (pair && !pair.hidden) || 'room' in root.dataset
-    || album.inert || !!document.getElementById('ask-void') || !icon || !icon.isConnected || !icon.getBoundingClientRect().width;
+    || album.inert || !!document.querySelector('#ask-void, #winter-dig') || !icon || !icon.isConnected || !icon.getBoundingClientRect().width;
   function turned() {
     const now = label.textContent;
     if (now === seen) return;

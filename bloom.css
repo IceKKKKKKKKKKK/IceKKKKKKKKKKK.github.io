@@ -59,3 +59,34 @@ body.open :is(#bloom-petals,#bloom-eyes){display:none}
 @keyframes moe-blink{0%,93%,100%{transform:none}95%,97.5%{transform:scaleY(.12)}}
 @keyframes moe-wink{0%,100%{transform:none}25%,70%{transform:scaleY(.12)}}
 @keyframes moe-twinkle{0%,100%{opacity:1}55%{opacity:.25}}
+
+/* Snow shares the garden's grid, the original black ground and the green type. */
+#snowfall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:42;image-rendering:pixelated}
+#winter-dig{position:fixed;z-index:42;pointer-events:none;overflow:hidden}
+#winter-dig.in-dock{z-index:45}
+body:has(#winter-dig.in-dock) :is(.watchers,#bloom-eyes){visibility:hidden}
+#winter-dig svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+#winter-dig .dig-r{fill:#971d34}
+#winter-dig .dig-R{fill:#ee3542}
+#winter-dig .dig-L{fill:#ff7561}
+#winter-dig .dig-P{fill:#b1d0db}
+#winter-dig .dig-Y{fill:#ffb23f}
+.snow-cap,.snow-bobble,.snow-spade,.snow-lamp{transform-box:fill-box;transform-origin:50% 90%}
+.snow-cap{animation:hat-settles 2.4s steps(3) both}
+.snow-bobble{transform-origin:50% 0;animation:bobble 1.65s steps(4) infinite}
+.snow-blink,.snow-breath,.snow-spray{opacity:0}
+.above .snow-blink{animation:burrow-blink 3.4s steps(1) infinite}
+.above .snow-breath{animation:puff 2.6s steps(8) infinite}
+.above .snow-spade{animation:scoop 2.7s steps(7) infinite}
+.above .snow-spray{animation:fling 2.7s steps(8) infinite}
+.snow-lamp{filter:drop-shadow(0 0 1px #ff8e22) drop-shadow(0 0 3px #ff9e3388);
+  transform-origin:50% 0;animation:swing-lamp 2s steps(5) infinite alternate}
+@keyframes hat-settles{0%,40%,74%{transform:translateY(0)}50%,83%{transform:translateY(-2px)}}
+@keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(1px)}}
+@keyframes burrow-blink{0%,33%,45%,100%{opacity:0}28%,40%{opacity:1}}
+@keyframes puff{0%,45%{opacity:0;transform:translate(0,0)}56%{opacity:.74}90%,100%{opacity:0;transform:translate(-4px,-6px)}}
+@keyframes scoop{0%,17%,65%,100%{transform:none}30%{transform:rotate(18deg) translateY(3px)}48%{transform:rotate(-12deg) translateY(-2px)}}
+@keyframes fling{0%,40%{opacity:0;transform:none}42%{opacity:1}54%{transform:translate(2px,-6px)}76%,100%{opacity:0;transform:translate(5px,9px)}}
+@keyframes swing-lamp{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+body.open :is(#snowfall,#winter-dig),body:has(dialog[open]) :is(#snowfall,#winter-dig){visibility:hidden}
+@media print,(prefers-reduced-motion:reduce){#snowfall,#winter-dig{display:none}}

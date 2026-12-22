@@ -563,7 +563,12 @@ function next(dir){go(order[(order.indexOf(index)+dir+8)%8],dir)}
 $('#prev').onclick=()=>next(-1);$('#next').onclick=()=>next(1);
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||!ready)return;
- if(e.key==='Escape' && framed && !compact){setExpanded(false);return} if(e.key==='Escape' && framed && document.documentElement.classList.contains('ember')){parent.postMessage('portrait:reset','*');return} if(e.key==='Escape'){go(0);frame.focus({preventScroll:true});return}
+ if(e.key==='Escape' && framed && !compact){setExpanded(false);return}
+ if(e.key==='Escape' && framed && document.documentElement.classList.contains('ember')){parent.postMessage('portrait:reset','*');return}
+ if(e.key==='Escape'){
+   if(framed)parent.postMessage('portrait:escape','*');
+   go(0);frame.focus({preventScroll:true});return
+ }
  if(['INPUT','SELECT'].includes(e.target.tagName))return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();next(e.key==='ArrowLeft'?-1:1)}
  if(/^[1-8]$/.test(e.key))go(order[+e.key-1]);
