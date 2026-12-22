@@ -171,10 +171,10 @@
 
     // Burrow through the Research rule. If it has scrolled past, use a wide
     // margin, or borrow the place of the eyes in the strip on a small screen.
-    function place(t) {
+    function place() {
       const line = heading.getBoundingClientRect(), photo = album.getBoundingClientRect();
       const box = column.getBoundingClientRect(), bottom = bar?.getBoundingClientRect().top || innerHeight;
-      const baseline = Math.round(line.top + line.height / 2);
+      const baseline = line.top + line.height / 2;
       const room = baseline - photo.bottom - 3;
       const under = !root.hasAttribute('data-room') && line.width && baseline < bottom - 2
         && room >= 55 && baseline > 115;
@@ -186,12 +186,18 @@
         const left = document.getElementById(docked ? 'wordmark' : 'lang').getBoundingClientRect().right;
         x = (left + document.getElementById('cool-gaze').getBoundingClientRect().left) / 2;
       }
+      // Let the browser scroll the burrow with the rule, even between snow frames.
+      // Only the margin and dock use viewport coordinates.
+      visitor.style.position = under ? 'absolute' : 'fixed';
       visitor.classList.toggle('in-dock', docked);
-      const y = under ? baseline : top ? (docked ? 47 : 42) : bottom - 1;
-      visitor.style.left = Math.round(x - 19 * unit) + 'px';
+      const y = under ? baseline + scrollY : top ? (docked ? 47 : 42) : bottom - 1;
+      visitor.style.left = Math.round(x + (under ? scrollX : 0) - 19 * unit) + 'px';
       visitor.style.top = Math.round(y - 30 * unit) + 'px';
       visitor.style.width = 40 * unit + 'px';
       visitor.style.height = 30 * unit + 'px';
+    }
+
+    function emerge(t) {
       // Hat first, a cautious peek, then paws on the snow. The mound settles last.
       const u = t - VISITOR;
       const depth = u < .4 ? 31 : u < 1 ? lerp(31, 8, (u - .4) / .6)
@@ -227,8 +233,12 @@
         if (!visitor && globalThis.winterDig) {
           visitor = globalThis.winterDig(kind);
           document.body.append(visitor);
+          addEventListener('scroll', place, { passive: true });
         }
-        if (visitor) place(age);
+        if (visitor) {
+          place();
+          emerge(age);
+        }
       }
     }
     replant(plants);
@@ -239,6 +249,7 @@
         cancelAnimationFrame(frame);
         delete root.dataset.chill;
         delete root.dataset.winter;
+        removeEventListener('scroll', place);
         visitor?.remove();
         sky.remove();
       }
