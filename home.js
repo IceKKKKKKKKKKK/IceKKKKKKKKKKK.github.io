@@ -376,7 +376,6 @@ shots.forEach((b,i)=>b.addEventListener('click',()=>{
   selectedVersion = 'edit';
   showShot();
   photoDialog.showModal();
-  updateReading();
   record();
 }));
 photoDialog.addEventListener('close',()=>record());
@@ -405,17 +404,20 @@ function showDetails(button, open) {
   button.setAttribute('aria-expanded', String(open));
   // enter.js shows an open project as a view of its own. It has to lay the page out before the theme looks at it.
   if (typeof globalThis.roomSync === 'function') globalThis.roomSync(panel, open);
-  if (!open) {
-    if (reading === panel) clearGaze();
-    dismissed.delete(panel);
+  if (!open && introducing === panel) {
+    clearTimeout(emberTimer);
+    introducing = null;
+    // Leaving during the wind-up also plants the garden. Later exits leave it alone.
+    if ((root.dataset.gaze === 'watch' || isHot()) && !globalThis.bloomOut?.()) clearGaze();
   }
-  updateReading();
 }
 detailButtons.forEach(button => {
   const panel = detailsOf(button);
   if (!panel) return;
   const toggle = () => {
-    showDetails(button, panel.hidden);
+    const opening = panel.hidden;
+    showDetails(button, opening);
+    if (opening) lightProject(panel);
     // At the bottom of a small viewport, opening often revealed no text.
     // Keep the project controls in view along with the first few paragraphs.
     if (!panel.hidden) {
@@ -586,48 +588,44 @@ function paintRift() {
   }
 }
 
-// Count only time with an expanded project actually in view. Reset never
-// closes the project, changes the scroll position or immediately re-arms it.
+// Only the first deliberate project opening in this document lights the edges.
 const root = document.documentElement;
 const resetGaze = $('#cool-gaze'), rift = $('#rift');
-const dismissed = new WeakSet();
-// Opening a project is the cue: the eyes react at once and catch fire after
-// this wind-up. Keep it equal to the `notice` animation in style.css.
-const dwell = 1100;
-let reading = null, noticeTimer, emberTimer, pendingFrame = 0, fadeTimer;
 const isHot = () => root.dataset.gaze === 'ember';
+let introduced = false, introducing = null, emberTimer, fadeTimer;
+function lightProject(panel) {
+  if (introduced || document.getElementById('ask-void')) return;
+  introduced = true;
+  introducing = panel;
+  root.dataset.gaze = 'watch';
+  showRift();
+  emberTimer = setTimeout(() => {
+    if (introducing !== panel || root.dataset.gaze !== 'watch') return;
+    root.dataset.gaze = 'ember';
+    syncPortrait();
+  }, 1100);
+}
 function syncPortrait() {
   album.contentWindow.postMessage(isHot() ? 'portrait:ember' : 'portrait:green','*');
 }
 album.addEventListener('load',syncPortrait);
 window.addEventListener('message', event=>{
   if (event.source!==album.contentWindow) return;
-  if (event.data==='portrait:reset' || (event.data==='portrait:escape' && root.dataset.winter)) dismissGaze();
-  if (event.data==='portrait:close'||event.data==='portrait:expand') updateReading();
+  if (event.data==='portrait:reset' || (event.data==='portrait:escape' && root.dataset.gaze)) dismissGaze();
 });
 function clearGaze() {
-  // Out of the ember theme the page first passes through the garden of bloom.js, which takes over
-  // from here when it can and calls endGaze() when it is done.
-  if (isHot() && typeof globalThis.bloomOut === 'function' && globalThis.bloomOut()) return;
-  clearTimeout(noticeTimer);
   clearTimeout(emberTimer);
-  reading = null;
+  introducing = null;
   if (!root.dataset.gaze) return;
   delete root.dataset.gaze;
   resetGaze.hidden = true;
   syncPortrait();
   fadeTimer = setTimeout(()=>{rift.hidden=true}, reduced.matches ? 0 : 720);
 }
-// The end of the garden. The project that lit the theme, if it is still open, must not light it again at once.
-function endGaze() {
-  if (reading && !reading.hidden) dismissed.add(reading);
-  clearGaze();
-}
+function endGaze() { clearGaze(); }
 function dismissGaze() {
-  // The garden a long visit grows (bloom.js) has no project behind it; the black hole's ember
-  // theme has none either, and it resets the page itself.
-  if (!root.dataset.gaze || (!reading && root.dataset.gaze !== 'bloom')) return;
-  if (reading) dismissed.add(reading);
+  if (!root.dataset.gaze || document.getElementById('ask-void')) return;
+  globalThis.pauseGarden?.();
   clearGaze();
 }
 // bloom.js grows its garden straight from the plain page after a long visit: the cracks come first.
@@ -639,59 +637,11 @@ function showRift() {
 }
 resetGaze.addEventListener('click',dismissGaze);
 
-function visibleProject() {
-  if (document.hidden || photoDialog.open || document.body.classList.contains('open')) return null;
-  let candidate = null, best = 0;
-  for (const button of detailButtons) {
-    const panel = detailsOf(button);
-    if (!panel || panel.hidden || dismissed.has(panel)) continue;
-    const {top,bottom,height} = panel.getBoundingClientRect();
-    const visible = Math.min(innerHeight,bottom) - Math.max(0,top);
-    // A small scroll during the wind-up should not cancel it.
-    const threshold = (reading===panel && root.dataset.gaze==='watch') ? 40 : Math.min(150,innerHeight*.23,height*.35);
-    if (visible >= threshold && visible > best) {
-      best = visible;
-      candidate = panel;
-    }
-  }
-  return candidate;
-}
-function updateReading() {
-  // The ember theme stays until it is reset, and so does what bloom.js turns it into.
-  if (isHot() || (root.dataset.gaze === 'bloom' && !root.dataset.winter)) return;
-  const panel = visibleProject();
-  if (reading === panel) return;
-  clearGaze();
-  if (!panel) return;
-  reading = panel;
-  noticeTimer = setTimeout(()=>{
-    if (visibleProject() !== panel) return updateReading();
-    clearTimeout(fadeTimer);
-    resetGaze.hidden = false;
-    root.dataset.gaze = 'watch';
-    paintRift();
-    rift.hidden = false;
-  },0);
-  emberTimer = setTimeout(()=>{
-    if (visibleProject() !== panel) return updateReading();
-    root.dataset.gaze = 'ember';
-    syncPortrait();
-  },dwell);
-}
-function scheduleReading() {
-  if (pendingFrame) return;
-  pendingFrame = requestAnimationFrame(()=>{pendingFrame=0;updateReading()});
-}
-window.addEventListener('scroll',scheduleReading,{passive:true});
 let resizeRift;
 window.addEventListener('resize',()=>{
-  scheduleReading();
   clearTimeout(resizeRift);
   resizeRift = setTimeout(()=>{if (root.dataset.gaze) paintRift()},140);
 });
-document.addEventListener('visibilitychange',updateReading);
-photoDialog.addEventListener('close',updateReading);
-new ResizeObserver(scheduleReading).observe($('main'));
 
 // The signature does not scroll away. Once it reaches the top of the window
 // its top edge stays there while the page pushes its bottom edge up, so it

@@ -15,7 +15,7 @@
   const FROST = [0x72919d, 0xb6d3db, 0xe3f1ed, 0xfafffd];
   const VISITOR = 12, FINISH = 22;
 
-  globalThis.winterGarden = (garden, plants, done) => {
+  globalThis.winterGarden = (garden, plants, done, autumnInk) => {
     const field = garden.getContext('2d');
     const sky = document.createElement('canvas'), air = sky.getContext('2d');
     if (!air || !field || !garden.width) return null;
@@ -44,7 +44,7 @@
       const bulbs = new Set();
       for (const [i, [, x, y, ink, opacity]] of wood) {
         const bark = BARK[ink === '#1c5230' ? 0 : ink === '#27733f' ? 1 : ink === '#37984f' ? 2 : 3];
-        twigs.push({ i, green: parseInt(ink.slice(1), 16), bark, opacity, at: chill(x, y) + .65 });
+        twigs.push({ i, initial: autumnInk?.(x, y, ink, false) ?? parseInt(ink.slice(1), 16), bark, opacity, at: chill(x, y) + .65 });
         // Only a sky-facing surface holds snow. A fork or level stretch carries
         // more weight than one stem. Each cap starts on its own supporting cell.
         if (!y || wood.has(i - w) || Math.min(x, w - 1 - x) > margin + 4) continue;
@@ -68,7 +68,7 @@
       for (const [i, [, x, y, ink, opacity, flower]] of surface) {
         if (!flower && wood.get(i)?.[3] === ink) continue;
         const at = chill(x, y) + rand() * .18;
-        foliage.push({ i, green: parseInt(ink.slice(1), 16), flower, opacity, at });
+        foliage.push({ i, initial: autumnInk?.(x, y, ink, flower) ?? parseInt(ink.slice(1), 16), flower, opacity, at });
         // The last fragments break away at the plant's actual coordinates.
         if (rand() < (flower ? .075 : .06)) drift.push({ x, y, at: at + .82, flower,
           speed: 24 + rand() * 28, phase: rand() * 6, sway: 2 + rand() * 7 });
@@ -95,12 +95,12 @@
       }
       for (const p of twigs) {
         const t = time - p.at;
-        if (t < .52) put(p.i, p.green, p.opacity, 0xb39444, t * 1.9);
+        if (t < .52) put(p.i, p.initial, p.opacity, 0xb39444, t * 1.9);
         else put(p.i, 0xb39444, p.opacity, p.bark, (t - .52) * 1.25);
       }
       for (const p of foliage) {
         const t = time - p.at;
-        if (t < 1.08) put(p.i, p.green, p.opacity * clamp((1.08 - t) * 4),
+        if (t < 1.08) put(p.i, p.initial, p.opacity * clamp((1.08 - t) * 4),
           p.flower ? 0xbb7956 : 0xc49642, t * 1.45);
       }
       // Successive layers shade the lower snow, leaving a bright rim along the top.

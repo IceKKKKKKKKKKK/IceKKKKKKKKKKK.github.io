@@ -1,16 +1,4 @@
-// The way out of the ember theme. Click the eyes in the top strip, leave the ember theme on for ten
-// seconds, or leave it any other way (Reset, Escape, closing the project): the eyes cry, turn into
-// round anime eyes, the page goes back to its green palette, plants and flowers grow out of the
-// cracks at the two edges, and cherry petals drift down the page. After twenty seconds the
-// first garden winters in place. Reset and Escape can end either season early.
-// A visit also brings the garden by itself: after fifteen seconds of looking at the plain page it
-// grows without the ember theme first, from cracks that appear as cooled rock (Yangzhi, 2026-12-20).
-// That happens once a visit, and not at all once the garden has come some other way.
-//
-// The state is data-gaze="bloom" on <html>. home.js keeps it while the reader scrolls (one line in
-// updateReading), sends every exit from the ember theme here (bloomOut, called from clearGaze),
-// paints the cracks for a garden on the plain page (showRift) and ends it in endGaze; everything
-// else is here and in bloom.css.
+// The project intro and the plain page both lead into the same garden.
 (() => {
   const root = document.documentElement;
   const NS = 'http://www.w3.org/2000/svg';
@@ -172,7 +160,7 @@
   const RING = [[5, 0], [5, 2], [4, 4], [2, 5], [0, 5], [-2, 5], [-4, 4], [-5, 2], [-5, 0], [-5, -2], [-4, -4], [-2, -5], [0, -5], [2, -5], [4, -4], [5, -2]];
   const PLOT = 15;  // one root to a square this wide, in canvas pixels
   let growing = 0, clearing = 0, seed = 1;  // one seed to a garden: sown again after a resize, it is the same garden
-  let plants, winter, wintered = false;
+  let plants, season;
 
   function sow(instant) {
     cancelAnimationFrame(growing);
@@ -343,7 +331,7 @@
     const plan = cells.filter(c => c[5] || c[0] <= petalAt[c[2] * w + c[1]]).sort((a, b) => a[0] - b[0]);
     // Keep the wood even where a flower later covers its tip. The last coat of paint
     // on each cell tells winter exactly which petals and leaves to shed.
-    if (!wintered || winter) {
+    {
       const wood = new Map(), surface = new Map();
       for (const c of cells) if (VINE.includes(c[3])) wood.set(c[2] * w + c[1], c);
       for (const c of plan) surface.set(c[2] * w + c[1], c);
@@ -362,7 +350,7 @@
     };
     if (instant) {
       draw(Infinity);
-      winter?.replant(plants);
+      season?.replant(plants);
       return;
     }
     const began = performance.now();
@@ -443,11 +431,11 @@
   }
 
   // ---- the sequence ---------------------------------------------------------------------------
-  let phase = null, auto = 0, turning = 0, lasting = 0, closing = 0, seen, button, bloomed = false;
+  let phase = null, turning = 0, closing = 0, seen, button, paused = false, elapsed = 0;
 
   function begin(asked) {
     if (phase || root.dataset.gaze !== 'ember' || document.getElementById('ask-void')) return;
-    clearTimeout(auto);
+    elapsed = 0;
     phase = 'cry';
     if (reduced.matches) return bloom();
     root.classList.add('weeping');
@@ -464,7 +452,7 @@
   // The garden on the plain page, after a long visit: no ember theme and no tears, the cracks
   // appear already cooled and the anime eyes open in place of the green ones.
   function wake() {
-    if (phase || bloomed || root.dataset.gaze || typeof globalThis.showRift !== 'function') return;
+    if (phase || root.dataset.gaze || typeof globalThis.showRift !== 'function') return;
     root.classList.add('bloom-cold');
     globalThis.showRift();
     void getComputedStyle(rift).opacity;  // the cracks were hidden: let them fade in, not jump
@@ -473,23 +461,26 @@
   }
   function grow() {
     phase = 'bloom';
-    bloomed = true;
+    elapsed = 0;
     seen = root.dataset.gaze = 'bloom';
     try { globalThis.syncPortrait?.(); } catch {}
     seed = Math.floor(Math.random() * 4294967296);
     sow(reduced.matches);
     scatter();
     place();
-    lasting = setTimeout(firstSnow, STAY);
   }
-  function firstSnow() {
-    if (phase !== 'bloom') return;
-    if (wintered || reduced.matches || !plants || !globalThis.winterGarden
-      || document.getElementById('ask-void')) return close();
-    winter = globalThis.winterGarden(garden, plants, close);
-    if (!winter) return close();
-    wintered = true;
+  function turnGold() {
+    if (reduced.matches || !plants) return close();
     still();
+    season = globalThis.autumnGarden?.(garden, plants, firstSnow);
+    if (!season) firstSnow();
+  }
+  function firstSnow(ink) {
+    season?.stop();
+    season = null;
+    if (phase !== 'bloom' || reduced.matches || !plants) return close();
+    season = globalThis.winterGarden?.(garden, plants, close, ink);
+    if (!season) close();
   }
   // The garden is over: the eyes close, then home.js puts the page back as it first loads.
   function close() {
@@ -506,14 +497,14 @@
   // Anything that takes the page out of bloom, or out of the ember theme while the eyes cry.
   function end() {
     clearTimeout(turning);
-    clearTimeout(lasting);
+    elapsed = 0;
     clearTimeout(closing);
     root.classList.remove('weeping', 'wink', 'bloom-closing');
     dry();
     if (phase === 'bloom') {
-      if (winter) winter.stop();
+      if (season) season.stop();
       else still();
-      winter = plants = null;
+      season = plants = null;
       cancelAnimationFrame(growing);
       clearTimeout(clearing);
       clearing = setTimeout(() => garden.getContext('2d').clearRect(0, 0, garden.width, garden.height), 760);
@@ -525,15 +516,12 @@
     if (gaze === seen) return;
     const was = seen;
     seen = gaze;
-    clearTimeout(auto);
+    elapsed = 0;
     if (phase) end();
     // Reset from bloom: the cracks fade out as cooled rock, not as lava.
     root.classList.toggle('bloom-out', was === 'bloom' && !gaze);
     if (was === 'bloom' && !gaze) setTimeout(() => root.classList.remove('bloom-out'), 800);
-    if (gaze === 'ember') auto = setTimeout(function wait() {
-      if (document.hidden) auto = setTimeout(wait, 1000);
-      else begin();
-    }, WAIT);
+    if (gaze === 'watch') paused = false;
     place();
   }
 
@@ -566,13 +554,13 @@
     };
     (document.getElementById('cool-gaze') || rift).after(button);
 
-    // home.js asks this whenever the ember theme is about to end. True: the garden takes over.
+    globalThis.pauseGarden = () => { paused = true; };
     globalThis.bloomOut = () => {
-      // Already crying: it is on its way. Not for the black hole, which resets the page itself.
-      if (phase === 'cry') return !document.getElementById('ask-void');
-      if (phase) return false;
-      begin(true);
-      return phase !== null;
+      if (document.getElementById('ask-void')) return false;
+      if (root.dataset.gaze === 'watch') grow();
+      else if (phase === 'cry') { clearTimeout(turning); bloom(); }
+      else if (!phase) begin(true);
+      return !!phase;
     };
     seen = root.dataset.gaze;
     new MutationObserver(gazeChanged).observe(root, { attributes: true, attributeFilter: ['data-gaze'] });
@@ -582,7 +570,7 @@
       schedulePlace();
       if (phase !== 'bloom') return;
       measureSky();
-      if (reduced.matches && !winter) scatter();
+      if (reduced.matches && !season) scatter();
       // home.js repaints the cracks 140 ms after the last resize; the garden follows them.
       clearTimeout(settle);
       settle = setTimeout(() => { if (phase === 'bloom') sow(true); place(); }, 260);
@@ -591,18 +579,18 @@
     setInterval(() => { if (root.dataset.gaze) place(); }, 400);
     if (seen === 'ember') { seen = undefined; gazeChanged(); }
 
-    // The visit's clock. Only time with the tab in front counts. Once it has run out, the garden
-    // waits for the plain page: no theme on, no black hole, no portrait viewer or photo open.
-    // The black hole puts the page back as it first loads, so the clock starts again after it.
-    let visited = 0;
-    const visit = setInterval(() => {
-      if (bloomed) return clearInterval(visit);
-      if (document.getElementById('ask-void')) visited = 0;
-      else if (!document.hidden) visited += 1000;
-      if (visited < VISIT || root.dataset.gaze || document.getElementById('ask-void')
-        || document.body.classList.contains('open') || document.querySelector('dialog[open]')) return;
-      clearInterval(visit);
-      wake();
-    }, 1000);
+    // Count only visible time. Winter and autumn keep their own scene clocks.
+    let previous = performance.now();
+    setInterval(() => {
+      const now = performance.now(), dt = Math.min(350, now - previous);
+      previous = now;
+      if (document.hidden || document.body.classList.contains('open')
+        || document.querySelector('#ask-void,dialog[open]') || season || phase === 'cry'
+        || root.classList.contains('bloom-closing')) return;
+      elapsed += dt;
+      if (root.dataset.gaze === 'ember' && elapsed >= WAIT) begin();
+      else if (phase === 'bloom' && elapsed >= STAY) turnGold();
+      else if (!root.dataset.gaze && !paused && !reduced.matches && elapsed >= VISIT) wake();
+    }, 200);
   }
 })();
