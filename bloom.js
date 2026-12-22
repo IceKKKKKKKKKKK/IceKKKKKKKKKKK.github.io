@@ -579,10 +579,11 @@
     setInterval(() => { if (root.dataset.gaze) place(); }, 400);
     if (seen === 'ember') { seen = undefined; gazeChanged(); }
 
-    // Count only visible time. Winter and autumn keep their own scene clocks.
+    // Count only visible time. Winter and autumn keep their own scene clocks. A busy page can hold
+    // a tick back for a second or so, and that time counts; a longer gap is a computer that slept.
     let previous = performance.now();
     setInterval(() => {
-      const now = performance.now(), dt = Math.min(350, now - previous);
+      const now = performance.now(), gap = now - previous, dt = gap < 3000 ? gap : 200;
       previous = now;
       if (document.hidden || document.body.classList.contains('open')
         || document.querySelector('#ask-void,dialog[open]') || season || phase === 'cry'

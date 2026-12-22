@@ -588,13 +588,14 @@ function paintRift() {
   }
 }
 
-// Only the first deliberate project opening in this document lights the edges.
+// Only the first deliberate project opening in this document lights the edges, and only from the
+// plain page. In a season the project opens under that season, and the seasons go on turning.
 const root = document.documentElement;
 const resetGaze = $('#cool-gaze'), rift = $('#rift');
 const isHot = () => root.dataset.gaze === 'ember';
 let introduced = false, introducing = null, emberTimer, fadeTimer;
 function lightProject(panel) {
-  if (introduced || document.getElementById('ask-void')) return;
+  if (introduced || root.dataset.gaze || document.getElementById('ask-void')) return;
   introduced = true;
   introducing = panel;
   root.dataset.gaze = 'watch';
