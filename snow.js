@@ -27,6 +27,9 @@
     const heading = document.querySelector('#research > h2');
     const album = document.getElementById('album');
     const bar = document.querySelector('.ask-bar');
+    const words = document.querySelector('.interests'), label = document.createRange();
+    // The visitor comes up on either side: a new toss each winter.
+    const east = Math.random() < .5;
     let w, h, margin, scene, twigs, foliage, caps, drift, lights, flakes;
     let frame, visitor, tick = 0, age = 0, last = 0, painted = -1;
 
@@ -175,13 +178,24 @@
       const line = heading.getBoundingClientRect(), photo = album.getBoundingClientRect();
       const box = column.getBoundingClientRect(), bottom = bar?.getBoundingClientRect().top || innerHeight;
       const baseline = line.top + line.height / 2;
-      const room = baseline - photo.bottom - 3;
+      // On the left it comes up under the introduction, on the right under the portrait.
+      const room = baseline - (east ? photo.bottom : Math.max(photo.bottom, words?.getBoundingClientRect().bottom || 0)) - 3;
       const under = !root.hasAttribute('data-room') && line.width && baseline < bottom - 2
         && room >= 55 && baseline > 115;
       const top = !under && box.left < 57;
       const docked = top && document.getElementById('dock').getBoundingClientRect().bottom > 25;
       const unit = under ? Math.min(4, Math.floor(room / 15) / 2) : top ? 1.4 : Math.min(3, box.left / 36);
-      let x = under ? Math.max(photo.left + photo.width * .27, line.left + line.width * .68) : box.left / 2;
+      const far = Math.max(photo.left + photo.width * .27, line.left + line.width * .68);
+      const wide = document.documentElement.clientWidth;
+      let x = under ? far : east ? (box.right + wide) / 2 : box.left / 2;
+      if (under && !east) {
+        // Mirrored along the rule, and clear of the heading's own word.
+        label.selectNodeContents(heading);
+        x = Math.max(line.left + line.right - far, label.getBoundingClientRect().right + 8 + 17 * unit);
+      }
+      // The lantern is held away from the page's middle on the rule, towards the page in a margin.
+      const turned = !top && under !== east;
+      visitor.firstChild.style.transform = turned ? 'scaleX(-1)' : '';
       if (top) {
         const left = document.getElementById(docked ? 'wordmark' : 'lang').getBoundingClientRect().right;
         x = (left + document.getElementById('cool-gaze').getBoundingClientRect().left) / 2;
@@ -191,7 +205,7 @@
       visitor.style.position = under ? 'absolute' : 'fixed';
       visitor.classList.toggle('in-dock', docked);
       const y = under ? baseline + scrollY : top ? (docked ? 47 : 42) : bottom - 1;
-      visitor.style.left = Math.round(x + (under ? scrollX : 0) - 19 * unit) + 'px';
+      visitor.style.left = Math.round(x + (under ? scrollX : 0) - (turned ? 21 : 19) * unit) + 'px';
       visitor.style.top = Math.round(y - 30 * unit) + 'px';
       visitor.style.width = 40 * unit + 'px';
       visitor.style.height = 30 * unit + 'px';

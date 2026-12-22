@@ -5,7 +5,9 @@
   // Pixel sprites in local coordinates. The front paw is the origin on the branch.
   const treeSquirrel = (() => {
     'use strict';
-    const fur = ['#351419','#833022','#c04a24','#f17c34','#ffaf51','#ffdc93','#fff1cb','#231520','#ff9990'];
+    // Chestnut, not the orange of the leaves behind it: the cream of the chest and the lit edge
+    // of the tail are what pick it out of the foliage.
+    const fur = ['#2b1416','#6a2c1c','#9c4420','#c9652a','#e59248','#f3cf9a','#fbeed3','#1f1418','#e98f84'];
     const masks = {
       peek: [
         '..oo.......oo..','.ohgo.....ogho.','.ohpgooooogpho.','.ohgghhhhhggho.',
@@ -290,66 +292,87 @@
   const mapleArt = (() => {
     'use strict';
     const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), tau=Math.PI*2;
+    // Four tones a leaf, dark to light. Russet and wine carry the scene, gold is the accent,
+    // and a few leaves have not finished turning.
     const tints=[
-      ['#ae4821','#e58919','#ffbc2c','#ffe579','#fff4ae'],
-      ['#aa331b','#ed661b','#ff9430','#ffc352','#ffdd82'],
-      ['#85192b','#be2824','#eb4124','#ff7841','#ffac54'],
-      ['#78232a','#a42f25','#c74c1f','#f99426','#ffd05c'],
-      ['#996029','#d88838','#ffbb4d','#ffdf8b','#fff8c7'],
-      ['#801f34','#b43636','#db5444','#ff9764','#ffdda9']
+      ['#7d5216','#bd8424','#e2ad3c','#f4d27c'],
+      ['#7e3415','#b9531d','#de7a2e','#f2a556'],
+      ['#63161f','#9c2826','#c8432d','#e6714a'],
+      ['#461420','#742026','#9d332a','#c65a3b'],
+      ['#6d4a22','#a17232','#c79a4e','#e3c283'],
+      ['#3f4a1f','#6a772b','#959c3d','#c0be68']
     ];
-    const colors=[0,0,0,4,4,1,1,2,3];
-    const maple=[
-      '.......4.......','......343......','......343......','....4334323....',
-      '.4..3334322..3.','.43..33422..32.','.333.33422.322.',
-      '433333242222222','.3333324222221.','..33232222111..',
-      '...222142212...','..211..1..111..','.......1.......','......1........'
+    const colors=[1,1,1,2,2,3,3,0,0,4,5];
+    // Each cell of a leaf is one cell of the garden (CELL px square). A leaf is only ever
+    // turned by quarter turns, so its edges stay on that grid, and as it rolls it shows a
+    // narrower side instead of being squeezed between pixels.
+    const CELL=2;
+    const shapes=[
+      ['..4..','.333.','33333','.232.','..1..'],
+      ['...4...','3..3..3','.43333.','2333332','.22322.','2..1..2','...1...'],
+      ['....4....','...433...','3..333..3','34.333.33','.3333333.','233333332','.2233322.','2..212..2','....1....'],
+      ['.....4.....','....433....','3...333...3','34.33333.33','.433333333.','33333333333','.233333332.','..2233322..','22..222..22','.....1.....','.....1.....']
     ];
-    const atlas=tints.map(pal=>{
-      const image=document.createElement('canvas');image.width=image.height=15;
-      const g=image.getContext('2d');
-      maple.forEach((row,y)=>[...row].forEach((s,x)=>{
-        if(s==='.')return;
-        g.fillStyle=pal[Number(s)-1];g.fillRect(x,y,1,1);
-      }));
-      return image;
-    });
-    function stamp(g,x,y,color,r,angle,roll) {
-      const n=Math.round(r*2);
-      g.save();g.translate(Math.round(x),Math.round(y));
-      g.rotate(Math.round(angle*8/Math.PI)*Math.PI/8);
-      const dx=Math.round(n*roll);
-      g.drawImage(atlas[color],-Math.floor(dx/2),-Math.floor(n/2),dx,n);
+    const narrow=(rows,n)=>{
+      const w=rows[0].length;
+      return rows.map(row=>Array.from({length:n},(_,i)=>row[n>1?Math.round(i*(w-1)/(n-1)):w>>1]).join(''));
+    };
+    const atlas=tints.map(pal=>shapes.map(rows=>{
+      const w=rows[0].length;
+      return [w,Math.max(3,(w*2/3|0)|1)].map(n=>{
+        const image=document.createElement('canvas');
+        image.width=n*CELL;image.height=rows.length*CELL;
+        const g=image.getContext('2d');
+        narrow(rows,n).forEach((row,y)=>[...row].forEach((s,x)=>{
+          if(s==='.')return;
+          g.fillStyle=pal[Number(s)-1];g.fillRect(x*CELL,y*CELL,CELL,CELL);
+        }));
+        return image;
+      });
+    }));
+    function stamp(g,x,y,color,r,angle,roll=1) {
+      const image=atlas[color%tints.length][r<6?0:r<8.5?1:r<11?2:3][roll>.62?0:1];
+      const turn=((Math.round(angle*2/Math.PI)%4)+4)%4;
+      g.save();
+      g.translate((Math.round(x/CELL)+.5)*CELL,(Math.round(y/CELL)+.5)*CELL);
+      if(turn)g.rotate(turn*Math.PI/2);
+      g.drawImage(image,-image.width/2,-image.height/2);
       g.restore();
     }
     function pile(random) {
       const leaves=[];
-      let width=0,floor=0,age=0,spawn=0;
+      let width=0,floor=0,age=0,spawn=0,bank=0;
       const hue=()=>colors[Math.floor(random()*colors.length)];
-      function resize(w,y) {
+      // `shore` is how far in from either edge the leaves belong: the dark bank beside the
+      // reading column. A screen with no bank to speak of still gets a narrow strip.
+      function resize(w,y,shore=0) {
         if (width && floor) for(const p of leaves) {
           p.x*=w/width;
           p.y=p.down ? y-p.height : p.y*y/floor;
         }
-        width=w;floor=y;
+        width=w;floor=y;bank=Math.max(shore,Math.min(48,w*.1));
       }
       function drop(origin) {
-        const side=random()<.48, u=random();
-        const x=side?(random()<.5?u*.17:1-u*.17):u;
-        const r=(width<620?6:8)+random()*(side?5.3:3.2);
-        leaves.push({x:origin?.x??x*width,y:origin?.y??-r*2,r,color:origin?.color??hue(),
+        // Leaves come down along the whole floor. Those over the page itself are the smaller ones.
+        const inner=!origin&&random()<(bank>120?.46:.55), u=random(), near=u*(bank+10);
+        const x=inner?bank+u*(width-2*bank):random()<.5?near:width-near;
+        const r=inner?6.2+random()*3.6:width<620?5.6+random()*3.4:7.5+random()*5.5;
+        leaves.push({x:origin?.x??x,y:origin?.y??-r*2,r,color:origin?.color??hue(),
           vx:random()*30-15,vy:32+random()*42,phase:random()*tau,pace:1.1+random()*2,
           angle:random()*tau,spin:random()-.5,speed:62+random()*51+r*1.5,down:false,
           flight:0,delay:0,z:.6+random()*.4});
       }
       function settle(p) {
+        const edge=Math.min(p.x,width-p.x);
         const depth=leaves.reduce((h,q)=>q.down&&Math.abs(q.x-p.x)<(p.r+q.r)*.44?Math.max(h,q.height):h,0);
-        const lip=Math.min(p.x,width-p.x)<width*.128 ? 26:8;
+        // Deepest against the two edges. Across the page it is a lower drift, in small heaps
+        // with shallows between them, so the line of the floor is not ruled straight.
+        const heap=9+3.5*Math.sin(p.x/57+1.3)+2.5*Math.cos(p.x/23);
+        const lip=Math.max(heap,4+18*clamp((bank-edge)/Math.min(bank,90)));
         p.height=clamp(depth+p.r*(depth ? .56 : .43),p.r*.4,lip+random()*4);
-        p.y=floor-p.height;
         p.down=true;p.vx=p.vy=p.flight=0;
-        p.angle=Math.round(p.angle*8/Math.PI)*Math.PI/8;
         p.roll=.64+random()*.35;
+        p.y=floor-p.height;
       }
       function gust(x,y) {
         if(y<floor-48 || y>floor+2)return 0;
@@ -373,8 +396,8 @@
       }
       function step(dt,until,origins) {
         age+=dt;
-        const max=Math.round(clamp(width*.145,76,262));
-        spawn+=dt*clamp(width/185,4,11);
+        const max=Math.round(clamp(width*.16,76,280));
+        spawn+=dt*clamp(width/150,4.2,13);
         while(until>2&&spawn>=1){
           spawn--;
           if(leaves.length>=max){
@@ -414,8 +437,8 @@
       }
       function draw(g,alpha) {
         for(const p of leaves) {
-          const edge=Math.min(p.x,width-p.x)/width;
-          g.globalAlpha=alpha*(p.down ? (edge<.128?.99:.58) : p.flight?.98:edge<.15?.96:p.z*.56);
+          const beside=Math.min(p.x,width-p.x)<bank+12;
+          g.globalAlpha=alpha*(p.down||p.flight||beside?.96:.36+.26*p.z);
           stamp(g,p.x,p.y,p.color,p.r,p.angle,p.roll||.8);
         }
         g.globalAlpha=1;
@@ -428,15 +451,26 @@
   const root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
   const mix=(a,b,u)=>a+(b-a)*clamp(u);
-  const tones=[[0x7a3c18,0xb06a1c,0xe3a52b,0xffd044,0xffdf59,0xfff2a6],
-        [0x6d2922,0xa93719,0xe35e23,0xff912f,0xffaf46,0xffd267]];
+  // What each green of the garden turns to, dark to light: the two darkest are wood and go to
+  // bark, the rest is foliage. The creeper turns russet and wine in drifts, as a real one does,
+  // with gold where the light catches it and a little green that has not turned yet.
+  const tones=[[0x4a2a18,0x73401c,0xa5501f,0xc96b27,0xe08a3a,0xf0b266],
+        [0x3d1a1c,0x652023,0x8f2b28,0xb5402c,0xd25f3b,0xe98a58],
+        [0x4d3616,0x79551b,0xaa7a22,0xcf9c30,0xe6bb4c,0xf3d98a],
+        [0x263319,0x3f5220,0x5f7028,0x848a31,0xa6a445,0xc6c170]];
+  // Flowers go to seed: dry heads, and now and then a hip that stayed red.
+  const husk=[0x8f6b44,0xb8935f,0xd6b985,0xb23a30];
   const shades={'#1c5230':0,'#27733f':1,'#37984f':2,'#5cc873':3,'#4fbf6a':3,'#7be695':4,'#a8ffbd':5};
   function pigment() {
-    const red=.84;
     return (x,y,ink,flower)=>{
-      const patch=Math.sin(y*.063+x*.051)+.65*Math.cos(y*.127-x*.11);
-      const shade=flower?(Math.sin(x*.7+y*.9)>.12?5:4):(shades[ink]??3);
-      return tones[patch>red?1:0][shade];
+      if(flower){
+        const grain=Math.sin(x*.7+y*.9);
+        return husk[Math.sin(x*.19-y*.13)>.86?3:grain>.3?2:grain>-.4?1:0];
+      }
+      const drift=Math.sin(y*.063+x*.051)+.65*Math.cos(y*.127-x*.11);
+      const late=Math.sin(x*.031-y*.047)+.5*Math.cos(x*.09+y*.021);
+      const shade=shades[ink]??3;
+      return tones[late>1.18?3:drift>.92?2:drift<-.58?1:0][shade];
     };
   }
 
@@ -478,10 +512,13 @@
     let w,h,floor,margin,unit,img,painted=-1,frame,t=0,last=0;
     let cells,origins,branches,canopy,layer,climbers=[];
     const duration=26;
+    // One squirrel an autumn, on either side. With no gutter to sit in it perches inside the page,
+    // and on the left that is over the first letters of every line, so there it keeps to the right.
+    const pick=Math.random()<.5?0:1, cast=()=>margin<39?1:pick;
     const floorY=()=>Math.min(h,Math.round(bar?.getBoundingClientRect().top||h));
     function resizeBed(){
       floor=floorY();
-      bed.resize(w,floor);
+      bed.resize(w,floor,Math.min(margin||0,380));
       if(branches){
         const top=Math.min(floor*.39,48+unit*29);
         const bottom=Math.max(top+unit*4,floor-26*unit);
@@ -532,14 +569,14 @@
       for(const [side,path] of branches.entries()){
         for(let y=0;y<h;y+=pixel){
           const x=Math.round(path(y)/pixel)*pixel;
-          bg.fillStyle='#764126';bg.fillRect(x-pixel,y,pixel*2,pixel);
-          bg.fillStyle='#dda44e';bg.fillRect(x-pixel*side,y,pixel,pixel);
+          bg.fillStyle='#3b2217';bg.fillRect(x-pixel,y,pixel*2,pixel);
+          bg.fillStyle='#7a4a26';bg.fillRect(x-pixel*side,y,pixel,pixel);
         }
         for(let i=38;i<floor;i+=49+Math.floor(random()*36)){
           const len=clamp(margin*.19,5,29),dir=side?1:-1;
           for(let k=0;k<len;k+=pixel){
-            bg.fillStyle=k%4?'#ee952a':'#b46b26';
-            bg.fillRect(Math.round(path(i)+k*dir),Math.round(i-k*.8),pixel+1,pixel);
+            bg.fillStyle=k%4?'#8a5a2a':'#5a3520';
+            bg.fillRect(Math.round((path(i)+k*dir)/pixel)*pixel,Math.round((i-k*.8)/pixel)*pixel,pixel,pixel);
           }
           stamp(bg,path(i)+len*dir,i-len*.8,colors[Math.floor(random()*colors.length)],unit*3+1,dir*.84,1);
         }
@@ -571,11 +608,8 @@
       g.drawImage(layer,0,49,w,h-49,0,49,w,h-49);
       g.globalAlpha=1;
       bed.draw(g,fade);
-      for(let side=margin<46?1:0;side<2;side++){
-        const visible=clamp((t-2.6-side*1.9)/.65)*clamp((duration-t-1)/1.6);
-        if(!visible)continue;
-        climbers[side].draw(g,t,visible);
-      }
+      const visible=clamp((t-2.6)/.65)*clamp((duration-t-1)/1.6);
+      if(visible)climbers[cast()].draw(g,t,visible);
     }
     function step(now){
       frame=requestAnimationFrame(step);
