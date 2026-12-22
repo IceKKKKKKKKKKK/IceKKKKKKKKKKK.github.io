@@ -1,0 +1,17 @@
+/* The question that connect.js types in the prompt of the strip, on a line of its own over the row
+   that is typed in. The prompt grows by that line and shrinks back after it. */
+#ask form.connecting{position:relative;flex-wrap:wrap;height:auto}
+#ask form.connecting>:not(.connect-line,.connect-shut){height:36px}
+.connect-line{flex:1 0 100%;margin:0;padding:7px 40px 1px 36px;font-size:15px;line-height:1.5;color:var(--green)}
+.connect-rest{visibility:hidden}
+.connect-caret{display:none;position:absolute;width:.6em;height:1em;margin:.25em 0 0 1px;background:var(--green);pointer-events:none}
+.connect-line.writing .connect-caret{display:inline-block}
+#ask form .connect-shut{position:absolute;top:0;right:0;width:38px;height:36px;font-size:17px;color:var(--muted)}
+#ask form .connect-shut:hover{color:var(--paper)}
+#ask .connect-shut:focus-visible{outline-offset:-2px}
+@media(max-width:800px){.connect-line{font-size:14px;padding-top:6px}}
+@media(max-width:430px){
+ .connect-line{padding-left:10px}
+ #ask form.connecting .ask-pick{display:none}
+}
+@media(prefers-reduced-motion:reduce){.connect-line.writing .connect-caret{display:none}}

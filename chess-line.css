@@ -1,0 +1,34 @@
+/* Directly after the result, above the controls on large and small screens. */
+#chess .paper > :is(#chess-line,#chess-mail) {
+  order:4;
+  color:var(--paper);
+  margin:0 0 1em;
+  max-width:100%;
+}
+#chess .paper > #chess-line { padding-right:.8em; }
+:is(#chess-line,#chess-mail) .interests { color:inherit; margin:0; }
+
+/* The question after the win. Its room is kept from the start, so the controls move only once. */
+#chess-mail[hidden] { display:none; }
+#chess .paper > #chess-mail { width:100%; }
+#chess .paper > #chess-mail:not(.done) { margin-bottom:.35em; }
+#chess-mail.wait, #chess-mail.typing .chess-mail-row { visibility:hidden; }
+/* One caret at a time: it moves from the first line to the question. */
+#chess-line:has(+ #chess-mail:not([hidden],.wait)) .caret { display:none; }
+#chess-mail label { display:block; padding-right:.8em; }
+.chess-mail-row { display:flex; height:38px; margin-top:.6em; border:1px solid var(--rule); }
+.chess-mail-row:focus-within { border-color:var(--green); }
+.chess-mail-row input { flex:1; min-width:0; padding:0 10px; font:inherit; font-size:16px; color:var(--paper); background:none; border:0; outline:0; caret-color:var(--green); }
+.chess-mail-row input::placeholder { color:var(--muted); opacity:.65; }
+.chess-mail-row button { flex:none; padding:0 14px; color:var(--green); }
+.chess-mail-row button:hover:enabled { color:var(--bg); background:var(--green); }
+.chess-mail-row button:disabled { color:var(--muted); opacity:.5; cursor:default; }
+.chess-mail-note { margin:.45em 0 0; min-height:1.5em; font-size:var(--small); color:var(--green); }
+#chess-mail.done :is(label,.chess-mail-row) { display:none; }
+#chess-mail.done .chess-mail-note { margin:0; font-size:inherit; }
+
+@media(max-width:800px) {
+  #chess .paper > #chess-line { margin:-1.2em 0 0; font-size:clamp(14px,3.6vw,1em); }
+  #chess .paper > #chess-mail { font-size:clamp(14px,3.6vw,1em); }
+}
+@media(prefers-reduced-motion:reduce) { :is(#chess-line,#chess-mail) .caret { display:none; } }
