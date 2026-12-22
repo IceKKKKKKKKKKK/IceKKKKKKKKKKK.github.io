@@ -65,11 +65,31 @@
     const body = Object.entries(paths).map(([c, d]) => `<path class="moe-${c}" d="${d}"/>`).join('');
     return `<g class="moe-lid">${body}</g><path class="moe-blush" d="${side(BLUSH)}"/>`;
   }
+  // With a cold gust each eye squeezes in toward the nose. Keep the same cell size
+  // and centre as the garden eyes, in both the signature and its small dock.
+  function shiveringEye(right) {
+    const stripe = (x, y, w) => `M${x} ${y}h${w}v1h-${w}z`;
+    const steps = Array.from({ length: 6 }, (_, i) => i);
+    const lid = slope => steps.map(i => stripe(2 + i, 6 + (5 - i) * slope, 3)).join('');
+    const wind = [-2, -5].map(x => steps.map(i => square(x + (i % 2), 3 + i)).join('')).join('');
+    return `<g class="frost-eye" transform="${right ? 'translate(14 0) scale(-1 1)' : ''}">
+      <g class="frost-lid">
+        <path fill="#e9fbff" d="${lid(-1)}"/>
+        <path fill="#b4e5ff" d="${lid(1)}"/>
+        <path fill="#f1f8f1" d="M8 6h3v1H8zM7 5h2v1H7z"/>
+        <path fill="#79bce6" d="M2 6h4v1H2z"/>
+      </g>
+      <path class="frost-wind" fill="#a5dfef" d="${wind}"/>
+      <path fill="#ff8987" d="M0 13h1v2H0zM2 13h1v2H2zM4 13h1v2H4z"/>
+      <path fill="#ffb7a1" d="M1 13h1v1H1zM3 13h1v1H3zM5 13h1v1H5z"/>
+      <path class="frost-flake" fill="#f6ffff" d="M12 -2h1v5h-1zM11 0h3v1h-3z"/>
+    </g>`;
+  }
   function eyeNode(right, transform) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('transform', transform);
     if (right) g.classList.add('moe-right');
-    g.innerHTML = eyeArt(right);
+    g.innerHTML = eyeArt(right) + shiveringEye(right);
     return g;
   }
   function drawEyes() {

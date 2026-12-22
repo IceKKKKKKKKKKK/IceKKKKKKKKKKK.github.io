@@ -90,3 +90,23 @@ body:has(#winter-dig.in-dock) :is(.watchers,#bloom-eyes){visibility:hidden}
 @keyframes swing-lamp{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
 body.open :is(#snowfall,#winter-dig),body:has(dialog[open]) :is(#snowfall,#winter-dig){visibility:hidden}
 @media print,(prefers-reduced-motion:reduce){#snowfall,#winter-dig{display:none}}
+
+/* Winter expression. Two brief shivers, with a still expression in between. */
+.frost-eye{display:none}
+[data-winter][data-chill] .frost-eye{display:inline}
+[data-winter][data-chill] :is(.moe-lid,.moe-blush){visibility:hidden}
+.frost-wind,.frost-flake{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  [data-chill=gust] .frost-lid{animation:shiver .28s steps(2) 3}
+  [data-chill=gust] .frost-wind{animation:teeth-chatter .28s steps(1) 3}
+  [data-chill=gust] .frost-flake{animation:flake-on-lash 1s steps(10)}
+  [data-chill=gust] .moe-right .frost-flake{animation-delay:.1s}
+  [data-chill] .frost-eye{animation:squeeze .16s steps(3) both}
+  html[data-winter]:not([data-chill]) .moe-lid{animation:thaw .25s steps(4) both,moe-blink 4.8s 1.6s infinite}
+  html[data-winter].wink .moe-right .frost-lid{animation:shiver .25s steps(2) 2}
+}
+@keyframes shiver{0%,100%{transform:none}25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+@keyframes teeth-chatter{0%,55%{opacity:1;transform:none}30%,80%{opacity:.55;transform:translateY(-1px)}}
+@keyframes flake-on-lash{0%{opacity:0;transform:translateY(-4px)}15%,80%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+@keyframes squeeze{from{opacity:.45}to{opacity:1}}
+@keyframes thaw{from{transform:scaleY(.12)}to{transform:none}}

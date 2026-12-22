@@ -217,6 +217,12 @@
       tick = now;
       if (age < 17 && age - painted > .09) paint(age);
       flurry(age, elapsed);
+      // The first snow and the gust over the bare branches make the eyes shiver.
+      // Open them when the groundhog has climbed out with its lantern.
+      const chill = age < 1.2 || (age >= 7.6 && age < 8.8) ? 'gust' : 'cold';
+      if (age < VISITOR + 2.4) {
+        if (root.dataset.chill !== chill) root.dataset.chill = chill;
+      } else if (root.dataset.chill) delete root.dataset.chill;
       if (age >= VISITOR) {
         if (!visitor && globalThis.winterDig) {
           visitor = globalThis.winterDig(kind);
@@ -231,6 +237,7 @@
       replant,
       stop() {
         cancelAnimationFrame(frame);
+        delete root.dataset.chill;
         delete root.dataset.winter;
         visitor?.remove();
         sky.remove();
