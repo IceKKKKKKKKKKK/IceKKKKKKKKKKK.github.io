@@ -111,6 +111,35 @@ body.open :is(#snowfall,#winter-dig),body:has(dialog[open]) :is(#snowfall,#winte
 @keyframes squeeze{from{opacity:.45}to{opacity:1}}
 @keyframes thaw{from{transform:scaleY(.12)}to{transform:none}}
 
+/* Autumn expression: smiling arcs in place of the round eyes. */
+.maple-eye{display:none}
+.maple-lid{transform-box:fill-box;transform-origin:center}
+[data-autumn] .maple-eye{display:inline}
+[data-autumn] :is(.moe-lid,.moe-blush){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  [data-autumn] .maple-eye{animation:squeeze .3s steps(3) both}
+  [data-autumn] .maple-lid{animation:thaw .3s steps(4) both,moe-blink 4.8s 1.6s infinite}
+  [data-autumn] .maple-leaf{animation:leaf-stirs 6.8s steps(1) infinite}
+  html[data-autumn].wink .moe-right .maple-lid{animation:moe-wink .5s}
+}
+
+/* In the strip the eyes of a season open, blink twice and close, and then the line that news.js
+   types takes their place. In the name they stay for the whole season. */
+html.eyes-away[data-gaze] .watchers{display:none}
+@media(prefers-reduced-motion:no-preference){
+  html.eyes-show[data-gaze=bloom] .watchers{animation:strip-open .75s both}
+  html.eyes-show[data-gaze=bloom] .watchers :is(.moe-lid,.maple-lid){animation:blink-twice 3.3s .75s}
+  html.eyes-show[data-gaze=bloom] .watchers .frost-lid{animation:shiver .28s steps(2) 3,blink-twice 3.3s .75s}
+  /* A click still gets its wink: another property, so that the two blinks go on beside it. */
+  html.eyes-show.wink[data-gaze=bloom] .watchers .moe-right :is(.moe-lid,.maple-lid){animation:blink-twice 3.3s .75s,strip-wink .5s}
+  html.eyes-shut[data-gaze=bloom] .watchers{animation:moe-close .32s forwards}
+  html.eyes-shut[data-gaze=bloom] .watchers :is(.moe-lid,.maple-lid,.frost-lid){animation:none}
+}
+@keyframes leaf-stirs{0%,69%,87%,100%{transform:none}72%,84%{transform:translate(1px,-1px)}75%,81%{transform:translate(2px,-1px)}78%{transform:translate(2px,-2px)}}
+@keyframes strip-open{0%,34%{transform:scale(1.12,.08)}64%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes strip-wink{0%,100%{scale:none}25%,70%{scale:1 .12}}
+@keyframes blink-twice{0%,24%,34%,62%,72%,100%{transform:none}27%,31%,65%,69%{transform:scaleY(.12)}}
+
 #maple-air{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:42;image-rendering:pixelated}
 body.open #maple-air,body:has(dialog[open]) #maple-air{visibility:hidden}
 @media print,(prefers-reduced-motion:reduce){#maple-air{display:none}}

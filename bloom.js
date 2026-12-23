@@ -73,11 +73,36 @@
       <path class="frost-flake" fill="#f6ffff" d="M12 -2h1v5h-1zM11 0h3v1h-3z"/>
     </g>`;
   }
+  // In autumn the eyes smile: two golden arcs with warm cheeks, and a maple leaf that has landed
+  // over the right one. The right eye is the mirror of the left.
+  const MAPLE = { F: '#ffdb74', T: '#fff2c8', H: '#ffd78a', G: '#ffb43c', O: '#e87926', L: '#f75b2c', P: '#ff8064', p: '#ffc298' };
+  const SMILE = [
+    '....FFFFF.....',
+    '..FFTTTTTFF...',
+    '.FTTTTTTTTTF..',
+    '.TTHH...HHTTF.',
+    'TTH.......HTTF',
+    'HH.........HHG',
+    'G...........G.',
+  ];
+  const FLUSH = ['..p..p..p.', '.pP.pP.pP.', '.P..P..P..'];
+  const LANDED = ['...F...', '.F.G.F.', '.FGGGO.', 'GGGGOOO', '.GOOOL.', '..LLL..', '...O...'];
+  function mapleEye(right) {
+    const draw = (rows, left, top) => {
+      const paths = {};
+      rows.forEach((row, y) => [...row].forEach((c, x) => {
+        if (c !== '.') paths[c] = (paths[c] || '') + square(right ? 13 - left - x : left + x, top + y);
+      }));
+      return Object.entries(paths).map(([c, d]) => `<path fill="${MAPLE[c]}" d="${d}"/>`).join('');
+    };
+    return `<g class="maple-eye"><g class="maple-lid">${draw(SMILE, 0, 4)}</g><g class="maple-flush">${draw(FLUSH, 0, 12)}</g>
+      ${right ? `<g class="maple-leaf">${draw(LANDED, -2, -3)}</g>` : ''}</g>`;
+  }
   function eyeNode(right, transform) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('transform', transform);
     if (right) g.classList.add('moe-right');
-    g.innerHTML = eyeArt(right) + shiveringEye(right);
+    g.innerHTML = eyeArt(right) + shiveringEye(right) + mapleEye(right);
     return g;
   }
   function drawEyes() {
@@ -526,7 +551,7 @@
   }
 
   // The pair in the strip cannot be clicked (the strip lets every click through), so a button sits over it.
-  let placing = 0;
+  let placing = 0, winking = 0;
   function place() {
     const r = watchers.getBoundingClientRect();
     const show = (root.dataset.gaze === 'ember' || root.dataset.gaze === 'bloom') && r.width > 0 && r.bottom > 12;
@@ -550,6 +575,8 @@
         root.classList.remove('wink');
         void button.offsetWidth;
         root.classList.add('wink');
+        clearTimeout(winking);
+        winking = setTimeout(() => root.classList.remove('wink'), 520);
       } else begin();
     };
     (document.getElementById('cool-gaze') || rift).after(button);
